@@ -27,11 +27,32 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Add Android platform & Sync Capacitor
+      - name: Prepare Mafioso Icon & Splash
+        run: |
+          mkdir -p assets
+          if [ ! -f "assets/icon-only.png" ]; then
+            sudo apt-get update && sudo apt-get install -y librsvg2-bin
+            cat <<'SVG' > assets/icon.svg
+          <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+            <rect width="1024" height="1024" fill="#0a0c10"/>
+            <rect x="96" y="96" width="832" height="832" rx="190" fill="#1b1018" stroke="#e11d48" stroke-width="26"/>
+            <path d="M235 530C325 460 700 460 790 530C745 595 280 595 235 530Z" fill="#f59e0b"/>
+            <path d="M340 508L405 275C435 240 590 240 620 275L685 508H340Z" fill="#f8fafc"/>
+            <rect x="372" y="432" width="280" height="64" rx="32" fill="#e11d48"/>
+            <circle cx="512" cy="720" r="108" stroke="#fb7185" stroke-width="44" fill="#0f131b"/>
+            <path d="M594 802L700 908" stroke="#fb7185" stroke-width="50" stroke-linecap="round"/>
+          </svg>
+          SVG
+            rsvg-convert -w 1024 -h 1024 assets/icon.svg -o assets/icon-only.png
+            cp assets/icon-only.png assets/splash.png
+          fi
+
+      - name: Add Android platform & Generate Icons
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0a0c10' --iconBackgroundColorDark '#0a0c10' --splashBackgroundColor '#0a0c10' --splashBackgroundColorDark '#0a0c10'
           npx cap sync android
 
       - name: Build Debug APK
