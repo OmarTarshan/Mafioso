@@ -1,7 +1,13 @@
 {
   "name": "mafioso-game",
   "version": "1.0.0",
+  "description": "مافيوسو - لعبة استنتاج اجتماعي وتحقيق جماعي أوفلاين جاهزة لـ Capacitor Android APK",
   "private": true,
+  "scripts": {
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
   "dependencies": {
     "@capacitor/core": "^6.1.2"
   },

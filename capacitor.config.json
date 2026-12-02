@@ -4,6 +4,7 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "android": {
-    "backgroundColor": "#080a0f"
+    "backgroundColor": "#080a0f",
+    "allowMixedContent": false
   }
 }
