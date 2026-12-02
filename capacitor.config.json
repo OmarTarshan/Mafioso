@@ -1,0 +1,9 @@
+{
+  "appId": "com.mafioso.game",
+  "appName": "مافيوسو",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#080a0f"
+  }
+}
