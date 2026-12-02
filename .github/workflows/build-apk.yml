@@ -27,33 +27,36 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Prepare Mafioso Icon & Splash
-        run: |
-          mkdir -p assets
-          if [ ! -f "assets/icon-only.png" ]; then
-            sudo apt-get update && sudo apt-get install -y librsvg2-bin
-            cat <<'SVG' > assets/icon.svg
-          <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-            <rect width="1024" height="1024" fill="#0a0c10"/>
-            <rect x="96" y="96" width="832" height="832" rx="190" fill="#1b1018" stroke="#e11d48" stroke-width="26"/>
-            <path d="M235 530C325 460 700 460 790 530C745 595 280 595 235 530Z" fill="#f59e0b"/>
-            <path d="M340 508L405 275C435 240 590 240 620 275L685 508H340Z" fill="#f8fafc"/>
-            <rect x="372" y="432" width="280" height="64" rx="32" fill="#e11d48"/>
-            <circle cx="512" cy="720" r="108" stroke="#fb7185" stroke-width="44" fill="#0f131b"/>
-            <path d="M594 802L700 908" stroke="#fb7185" stroke-width="50" stroke-linecap="round"/>
-          </svg>
-          SVG
-            rsvg-convert -w 1024 -h 1024 assets/icon.svg -o assets/icon-only.png
-            cp assets/icon-only.png assets/splash.png
-          fi
-
-      - name: Add Android platform & Generate Icons
+      - name: Add Android platform & Sync Capacitor
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
-          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0a0c10' --iconBackgroundColorDark '#0a0c10' --splashBackgroundColor '#0a0c10' --splashBackgroundColorDark '#0a0c10'
           npx cap sync android
+
+      - name: Replace Android Launcher Icons with Mafioso Icon
+        run: |
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin
+          cat <<'SVG' > mafioso-icon.svg
+          <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+            <rect width="512" height="512" rx="112" fill="#0a0c10"/>
+            <rect x="28" y="28" width="456" height="456" rx="96" fill="#1b1018" stroke="#e11d48" stroke-width="14"/>
+            <path d="M115 268C162 232 350 232 397 268C374 300 138 300 115 268Z" fill="#f59e0b"/>
+            <path d="M168 256L200 138C215 120 297 120 312 138L344 256H168Z" fill="#f8fafc"/>
+            <rect x="184" y="216" width="144" height="32" rx="16" fill="#e11d48"/>
+            <circle cx="256" cy="360" r="54" stroke="#fb7185" stroke-width="22" fill="#0f131b"/>
+            <path d="M297 401L350 454" stroke="#fb7185" stroke-width="26" stroke-linecap="round"/>
+          </svg>
+          SVG
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for pair in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+            dir="android/app/src/main/res/mipmap-${pair%%:*}"
+            sz="${pair##*:}"
+            mkdir -p "$dir"
+            rsvg-convert -w "$sz" -h "$sz" mafioso-icon.svg -o "$dir/ic_launcher.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_foreground.png"
+          done
 
       - name: Build Debug APK
         working-directory: android
@@ -65,4 +68,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Mafioso-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/Mafioso.apk
