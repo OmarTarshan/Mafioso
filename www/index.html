@@ -1,0 +1,3571 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0c10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>مافيوسو | Mafioso — لعبة التحقيق والاستنتاج الجماعي</title>
+  <style>
+    :root {
+      --bg-0: #080a0f;
+      --bg-1: #0f131b;
+      --bg-2: #161c28;
+      --bg-3: #1e2636;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-0: #f8fafc;
+      --text-1: #cbd5e1;
+      --text-2: #94a3b8;
+      --crimson: #e11d48;
+      --crimson-bright: #fb7185;
+      --crimson-glow: rgba(225, 29, 72, 0.28);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --sky: #38bdf8;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Tahoma, "Arabic Transparent", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-0);
+      color: var(--text-0);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(225, 29, 72, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.09), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(30, 41, 59, 0.45), transparent 55%);
+      background-attachment: fixed;
+    }
+
+    /* Subtle noir grid overlay */
+    .noir-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 32px 32px;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(15, 19, 27, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: inherit;
+      padding: 0;
+      text-align: right;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-2);
+      display: block;
+      margin-top: -2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text-1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover, .icon-btn:active {
+      background: var(--bg-3);
+      color: var(--text-0);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.active {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: linear-gradient(180deg, rgba(22, 28, 40, 0.94), rgba(15, 19, 27, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-crimson {
+      border-color: rgba(225, 29, 72, 0.35);
+      background: linear-gradient(160deg, rgba(45, 14, 24, 0.85), rgba(15, 19, 27, 0.96));
+    }
+
+    .card-amber {
+      border-color: rgba(245, 158, 11, 0.32);
+      background: linear-gradient(160deg, rgba(42, 30, 12, 0.72), rgba(15, 19, 27, 0.96));
+    }
+
+    .card-emerald {
+      border-color: rgba(16, 185, 129, 0.32);
+      background: linear-gradient(160deg, rgba(12, 38, 30, 0.72), rgba(15, 19, 27, 0.96));
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    h1, h2, h3, h4, p {
+      margin: 0;
+    }
+
+    .hero-card {
+      text-align: center;
+      padding: 26px 20px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: -40% auto auto -20%;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.22), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-emblem {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.22), rgba(245, 158, 11, 0.14));
+      border: 1px solid rgba(225, 29, 72, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 32px rgba(225, 29, 72, 0.22);
+    }
+
+    .hero-title {
+      font-size: 1.95rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #ffffff 30%, #fb7185 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      color: var(--text-1);
+      font-size: 0.94rem;
+      max-width: 420px;
+      margin: 0 auto 18px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-0);
+      display: block;
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--text-2);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(225, 29, 72, 0.34);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-secondary {
+      background: var(--bg-2);
+      border-color: var(--border-strong);
+      color: var(--text-0);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-3);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-1);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-0);
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      border-radius: 11px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-row > .btn {
+      flex: 1;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-1);
+    }
+
+    .badge-crimson {
+      background: rgba(225, 29, 72, 0.16);
+      border-color: rgba(225, 29, 72, 0.4);
+      color: #fda4af;
+    }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    .badge-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .badge-sky {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+
+    /* Player Count Selector */
+    .count-pills {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .count-pill {
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--text-1);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .count-pill.active {
+      background: var(--crimson);
+      border-color: var(--crimson-bright);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--crimson-glow);
+    }
+
+    /* Player Inputs */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 390px) {
+      .players-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-num {
+      position: absolute;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(225, 29, 72, 0.18);
+      color: #fda4af;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 11px 42px 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-0);
+      color: var(--text-0);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--crimson-bright);
+    }
+
+    .text-input::placeholder {
+      color: #64748b;
+    }
+
+    /* Mode Selector */
+    .mode-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .mode-card {
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      border-radius: 15px;
+      padding: 14px 12px;
+      text-align: right;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mode-card.active {
+      border-color: var(--amber);
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.16), rgba(15, 19, 27, 0.95));
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+    }
+
+    .mode-card-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-card-desc {
+      font-size: 0.76rem;
+      color: var(--text-2);
+      line-height: 1.45;
+    }
+
+    /* Case Library */
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-tab.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #111827;
+    }
+
+    .cases-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .case-item {
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: right;
+      color: inherit;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .case-item:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-2);
+      transform: translateY(-1px);
+    }
+
+    .case-item.played {
+      opacity: 0.78;
+      border-style: dashed;
+    }
+
+    .case-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .case-item-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-0);
+    }
+
+    .case-item-summary {
+      font-size: 0.84rem;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+
+    /* Secret Role Distribution — QR & Pass&Play */
+    .qr-player-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .qr-player-btn {
+      padding: 14px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--text-0);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .qr-player-btn:hover {
+      border-color: var(--amber);
+      background: var(--bg-2);
+    }
+
+    .qr-player-btn.scanned {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .qr-box-wrap {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 18px;
+      width: 240px;
+      height: 240px;
+      margin: 14px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .qr-box-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    /* Pass & Play Hold Button */
+    .hold-zone {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      margin: 18px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.22), rgba(15, 19, 27, 0.95));
+      border: 2px solid rgba(225, 29, 72, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      color: var(--text-0);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .hold-zone.holding {
+      transform: scale(0.95);
+      box-shadow: 0 0 36px rgba(225, 29, 72, 0.5);
+    }
+
+    .hold-ring {
+      position: absolute;
+      inset: -6px;
+      width: 168px;
+      height: 168px;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    .hold-ring circle {
+      fill: none;
+      stroke-width: 5;
+    }
+
+    .hold-ring .track {
+      stroke: rgba(255, 255, 255, 0.08);
+    }
+
+    .hold-ring .progress {
+      stroke: var(--crimson-bright);
+      stroke-linecap: round;
+      stroke-dasharray: 490;
+      stroke-dashoffset: 490;
+      transition: stroke-dashoffset 0.05s linear;
+    }
+
+    .secret-reveal-box {
+      border-radius: 18px;
+      padding: 18px;
+      text-align: right;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .secret-role-tag {
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Investigation Room */
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      transition: all 0.25s ease;
+    }
+
+    .timer-bar.urgent {
+      border-color: var(--crimson);
+      background: rgba(225, 29, 72, 0.14);
+      animation: urgentPulse 1s infinite;
+    }
+
+    @keyframes urgentPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.48); }
+      50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
+    }
+
+    .timer-digits {
+      font-size: 1.6rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+
+    .timer-bar.urgent .timer-digits {
+      color: var(--crimson-bright);
+    }
+
+    .clue-card {
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      background: linear-gradient(155deg, rgba(38, 28, 12, 0.6), rgba(15, 19, 27, 0.96));
+      border-radius: 15px;
+      padding: 14px;
+      position: relative;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .clue-locked {
+      border: 1px dashed var(--border-strong);
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 15px;
+      padding: 14px;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+    }
+
+    .suspects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 400px) {
+      .suspects-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .suspect-card {
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      border-radius: 15px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: right;
+      color: inherit;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .suspect-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-2);
+    }
+
+    .suspect-card.marked-suspect {
+      border-color: var(--crimson);
+      background: rgba(225, 29, 72, 0.1);
+    }
+
+    .suspect-card.marked-cleared {
+      opacity: 0.58;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .suspect-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      flex-shrink: 0;
+    }
+
+    /* Voting */
+    .voter-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .voter-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--text-2);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .voter-chip.current {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .voter-chip.voted {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+    }
+
+    .vote-option {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--text-0);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.2s ease;
+      text-align: right;
+    }
+
+    .vote-option:hover {
+      border-color: var(--crimson-bright);
+      background: rgba(225, 29, 72, 0.08);
+    }
+
+    .vote-option.selected {
+      border-color: var(--crimson);
+      background: rgba(225, 29, 72, 0.18);
+      box-shadow: 0 0 0 1px var(--crimson);
+    }
+
+    /* Results */
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--amber), var(--crimson));
+      transition: width 0.6s ease;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-1);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      border: 1px solid var(--amber);
+      color: var(--text-0);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 80;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    .muted {
+      color: var(--text-2);
+      font-size: 0.85rem;
+    }
+
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .stack-md { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Enhanced Noir Visual Polish */
+    .card {
+      position: relative;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 36%);
+    }
+
+    .hero-card {
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 36px rgba(225, 29, 72, 0.14);
+    }
+
+    .hero-emblem {
+      animation: emblemFloat 4.2s ease-in-out infinite;
+    }
+
+    @keyframes emblemFloat {
+      0%, 100% { transform: translateY(0); box-shadow: 0 0 28px rgba(225, 29, 72, 0.22); }
+      50% { transform: translateY(-4px); box-shadow: 0 0 42px rgba(245, 158, 11, 0.26); }
+    }
+
+    .voter-chip:disabled,
+    .voter-chip.locked {
+      opacity: 0.72;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .votes-done-box {
+      text-align: center;
+      padding: 24px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.14), rgba(15, 19, 27, 0.96));
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    /* Dramatic 3-2-1 Countdown Overlay */
+    .countdown-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(45, 10, 22, 0.94), rgba(6, 8, 12, 0.98));
+      backdrop-filter: blur(10px);
+      flex-direction: column;
+      gap: 18px;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .countdown-overlay.open {
+      display: flex;
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .countdown-ring {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 3px solid rgba(225, 29, 72, 0.45);
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.24), rgba(15, 19, 27, 0.92));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 0 60px rgba(225, 29, 72, 0.42);
+    }
+
+    .countdown-ring::after {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 2px dashed rgba(245, 158, 11, 0.45);
+      animation: spinSlow 6s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .countdown-num {
+      font-size: 4.8rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 28px rgba(225, 29, 72, 0.85);
+      animation: countPop 0.88s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes countPop {
+      0% { transform: scale(0.45); opacity: 0; }
+      35% { transform: scale(1.14); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Dramatic Culprit Reveal Card */
+    .reveal-hero {
+      position: relative;
+      overflow: hidden;
+      animation: revealSpotlight 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes revealSpotlight {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); box-shadow: 0 0 0 rgba(225, 29, 72, 0); }
+      60% { opacity: 1; transform: scale(1.02) translateY(0); box-shadow: 0 0 55px rgba(225, 29, 72, 0.45); }
+      100% { transform: scale(1); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); }
+    }
+
+    .reveal-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(225, 29, 72, 0.65);
+      background: rgba(225, 29, 72, 0.2);
+      color: #fda4af;
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      animation: stampSlam 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.15s both;
+    }
+
+    @keyframes stampSlam {
+      from { transform: scale(1.55) rotate(-6deg); opacity: 0; }
+      to { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .reveal-section-delayed {
+      animation: fadeSlideIn 0.5s ease 0.35s both;
+    }
+
+    .vote-result-row {
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .vote-result-row.correct {
+      border-color: rgba(16, 185, 129, 0.38);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .vote-result-row.mafioso-row {
+      border-color: rgba(225, 29, 72, 0.42);
+      background: rgba(225, 29, 72, 0.1);
+    }
+
+    /* Developer Credit Footer */
+    .dev-footer {
+      margin-top: auto;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 19, 27, 0.78);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .dev-credit {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-1);
+      letter-spacing: 0.3px;
+      direction: ltr;
+    }
+
+    .dev-credit span {
+      color: var(--amber);
+      font-weight: 800;
+    }
+
+    .dev-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.1);
+      color: #fcd34d;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .dev-link-btn:hover {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--amber);
+      transform: translateY(-1px);
+    }
+  </style>
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body>
+  <div class="noir-grid" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="brand" id="btnHomeBrand" type="button" title="العودة للرئيسية">
+        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect width="48" height="48" rx="13" fill="#1b1018" stroke="#e11d48" stroke-width="1.5"/>
+          <path d="M11 25C15 22 33 22 37 25C35 28 13 28 11 25Z" fill="#f59e0b"/>
+          <path d="M16 24L19 13C20.5 11.5 27.5 11.5 29 13L32 24H16Z" fill="#f8fafc"/>
+          <rect x="17.5" y="20.5" width="13" height="3" rx="1.5" fill="#e11d48"/>
+          <circle cx="31" cy="34" r="5" stroke="#fb7185" stroke-width="2.2" fill="#0f131b"/>
+          <path d="M35 38L39 42" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <span class="brand-title">مافيوسو</span>
+          <span class="brand-sub">تحقيق جماعي أوفلاين</span>
+        </div>
+      </button>
+
+      <div class="topbar-actions">
+        <a class="icon-btn" href="./next.html" title="جرّب النسخة الجديدة" aria-label="النسخة الجديدة" style="text-decoration:none">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5C6.5 7 17.5 7 20.5 9.5 19 12 5 12 3.5 9.5z"/><path d="M7 9.2l1.8-4.4c.8-.8 5.6-.8 6.4 0L17 9.2"/><circle cx="12" cy="16.4" r="2.6"/><path d="M14 19l3 2.4"/></svg>
+        </a>
+        <button class="icon-btn" id="btnLeaderboard" type="button" title="لوحة النقاط">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSoundToggle" type="button" title="الصوت">
+          <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="iconSoundOff" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button class="icon-btn" id="btnHowToPlay" type="button" title="طريقة اللعب">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: HOME / SETUP -->
+    <main id="screenHome" class="screen active">
+      <section class="card hero-card card-crimson">
+        <div class="hero-emblem">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M8 24C14 20 34 20 40 24C37 28 11 28 8 24Z" fill="#f59e0b"/>
+            <path d="M14 23L18 10C20 8 28 8 30 10L34 23H14Z" fill="#f8fafc"/>
+            <rect x="16" y="19" width="16" height="3.5" rx="1.75" fill="#e11d48"/>
+            <circle cx="24" cy="34" r="6" stroke="#fb7185" stroke-width="2.4"/>
+            <path d="M28.5 38.5L34 44" stroke="#fb7185" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="hero-title">مافيوسو</h1>
+        <p class="hero-desc">الضحية خارجية دائماً، وكل واحد منكم مشتبه فيه. اربطوا الأدلة الثلاثة، استجوبوا بعض، وكل لاعب يصوّت للمجرم اللي شاكك فيه!</p>
+        <div style="text-align:center;margin-top:16px">
+          <a href="./next.html" style="display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:999px;border:1px solid rgba(245,165,36,.45);background:rgba(245,165,36,.12);color:#f7c26b;font-size:12.5px;font-weight:800;text-decoration:none;font-family:inherit">
+            النسخة الجديدة — جرّبها ↗
+          </a>
+        </div>
+        <div class="stats-strip">
+          <div class="stat-pill">
+            <span class="stat-num" id="statPlayedCount">0</span>
+            <span class="stat-lbl">قضية ملعوبة</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num">12 + ∞</span>
+            <span class="stat-lbl">مكتبة ومولّد</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num" id="statOfflineBadge">100%</span>
+            <span class="stat-lbl">أوفلاين</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Player Count & Names -->
+      <section class="card">
+        <div class="flex-between">
+          <span class="section-label">1. اللاعبون (المشتبه فيهم)</span>
+          <span class="badge badge-crimson" id="playerCountLabel">4 لاعبين</span>
+        </div>
+        <p class="muted">اختار عدد اللاعبين من 3 إلى 8 — لو سبت أي خانة فاضية هيعتمد الاسم الافتراضي تلقائياً.</p>
+        <div class="count-pills" id="countPills"></div>
+        <div class="players-grid" id="playersInputs"></div>
+      </section>
+
+      <!-- Distribution Mode -->
+      <section class="card">
+        <span class="section-label">2. طريقة توزيع الأدوار السرية</span>
+        <div class="mode-cards">
+          <button type="button" class="mode-card active" id="modePassBtn" data-mode="pass">
+            <div class="mode-card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              تمرير الموبايل
+            </div>
+            <span class="mode-card-desc">موبايل واحد فقط: اضغط مطوّلاً لكشف بطاقتك السرية ثم أخفِها قبل التمرير.</span>
+          </button>
+          <button type="button" class="mode-card" id="modeQrBtn" data-mode="qr">
+            <div class="mode-card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 20h3v1h-3zM20 14h1v3h-1z"/></svg>
+              كود QR سري
+            </div>
+            <span class="mode-card-desc">كود QR مستقل لكل لاعب يمسحه بكاميرا موبايله أوفلاين بدون ما حد يشوف دوره.</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Launch Actions -->
+      <section class="stack-sm">
+        <button type="button" class="btn btn-primary" id="btnRandomUnplayed">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          قضية عشوائية غير ملعوبة
+        </button>
+        <div class="btn-row">
+          <button type="button" class="btn btn-amber" id="btnGenerateInfinite">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            توليد قضية جديدة (∞)
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnOpenLibrary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            مكتبة القضايا (12)
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: CASE LIBRARY -->
+    <section id="screenLibrary" class="screen">
+      <div class="flex-between">
+        <div>
+          <h2 style="font-size:1.25rem;font-weight:900;">مكتبة القضايا</h2>
+          <p class="muted">12 قضية مكتوبة بعناية + المولّد اللانهائي</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnLibBack">رجوع</button>
+      </div>
+
+      <div class="flex-between">
+        <div class="filter-tabs" id="libraryFilterTabs">
+          <button type="button" class="filter-tab active" data-filter="all">الكل (12)</button>
+          <button type="button" class="filter-tab" data-filter="unplayed">غير ملعوبة</button>
+          <button type="button" class="filter-tab" data-filter="played">تم لعبها</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnResetHistory" title="تصفير سجل القضايا الملعوبة">تصفير السجل</button>
+      </div>
+
+      <div class="cases-list" id="casesList"></div>
+    </section>
+
+    <!-- SCREEN 3: SECRET ROLE DISTRIBUTION -->
+    <section id="screenRoles" class="screen">
+      <div class="card card-amber">
+        <div class="flex-between">
+          <span class="badge badge-amber" id="roleCaseType">جريمة</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCancelGame">إنهاء</button>
+        </div>
+        <h2 id="roleCaseTitle" style="font-size:1.25rem;font-weight:900;margin-top:8px;">عنوان القضية</h2>
+        <p id="roleCaseIntro" class="muted" style="margin-top:4px;color:var(--text-1);"></p>
+      </div>
+
+      <!-- Mode A: Pass & Play -->
+      <div id="passPlayPanel" class="card" style="text-align:center;">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <span class="section-label" style="margin:0;">توزيع سري — تمرير الموبايل</span>
+          <span class="badge badge-sky" id="passProgressBadge">1 / 4</span>
+        </div>
+
+        <div id="passLockedState">
+          <p class="muted" style="margin-top:8px;">مرّر الموبايل الآن إلى:</p>
+          <h2 id="passCurrentPlayerName" style="font-size:1.8rem;font-weight:900;color:var(--amber);margin:4px 0;">عمر</h2>
+          <p class="muted">تأكد أن لا أحد ينظر للشاشة، ثم اضغط مطوّلاً على البصمة لكشف دورك.</p>
+
+          <button type="button" class="hold-zone" id="holdRevealBtn" aria-label="اضغط مطولاً لكشف الدور">
+            <svg class="hold-ring" viewBox="0 0 168 168">
+              <circle class="track" cx="84" cy="84" r="78"></circle>
+              <circle class="progress" id="holdProgressCircle" cx="84" cy="84" r="78"></circle>
+            </svg>
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+              <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+              <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+              <path d="M2 12a10 10 0 0 1 18-6"/>
+              <path d="M2 16h.01"/>
+              <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+              <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+              <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+              <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+            </svg>
+            <span style="font-size:0.84rem;font-weight:800;">اضغط مطوّلاً</span>
+          </button>
+        </div>
+
+        <div id="passRevealedState" style="display:none;">
+          <div id="passSecretCard" class="secret-reveal-box"></div>
+          <button type="button" class="btn btn-primary" id="btnNextPassPlayer" style="margin-top:14px;">
+            أخفِ البطاقة ومرّر للاعب التالي
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode B: QR Code -->
+      <div id="qrPanel" class="card" style="display:none;">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <span class="section-label" style="margin:0;">توزيع سري — أكواد QR</span>
+          <span class="badge badge-sky" id="qrProgressBadge">0 / 4 تم المسح</span>
+        </div>
+        <p class="muted" style="margin-bottom:12px;">اضغط على اسم كل لاعب لإظهار كود QR الخاص به ليمسحه بكاميرا موبايله (يعمل أوفلاين بالكامل دون كشف الدور هنا).</p>
+        <div class="qr-player-grid" id="qrPlayersGrid"></div>
+        <button type="button" class="btn btn-primary" id="btnStartFromQr" style="margin-top:16px;">
+          الكل مسح دوره — دخول غرفة التحقيق
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: INVESTIGATION ROOM -->
+    <section id="screenInvestigation" class="screen">
+      <!-- Timer Bar -->
+      <div class="timer-bar" id="timerBar">
+        <div>
+          <span class="muted" style="font-size:0.74rem;display:block;">مؤقت النقاش</span>
+          <span class="timer-digits" id="timerDisplay">05:00</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="icon-btn" id="btnTimerMinus" title="تقليل دقيقة">−</button>
+          <button type="button" class="icon-btn" id="btnTimerPlus" title="زيادة دقيقة">+</button>
+          <button type="button" class="btn btn-amber btn-sm" id="btnTimerToggle">ابدأ</button>
+          <button type="button" class="icon-btn" id="btnTimerReset" title="إعادة ضبط">↺</button>
+        </div>
+      </div>
+
+      <!-- Case Dossier & Victim -->
+      <div class="card card-crimson">
+        <div class="flex-between">
+          <span class="badge badge-crimson" id="invCaseCategory">قضية</span>
+          <span class="badge badge-amber" id="invRoundBadge">الجولة 1 / 3</span>
+        </div>
+        <h2 id="invCaseTitle" style="font-size:1.3rem;font-weight:900;margin-top:8px;"></h2>
+        <p id="invCaseStory" style="font-size:0.9rem;color:var(--text-1);margin-top:6px;"></p>
+        <div class="divider"></div>
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <div class="avatar-circle" style="background:rgba(225,29,72,0.2);color:#fda4af;border:1px solid rgba(225,29,72,0.4);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div>
+            <div style="font-size:0.84rem;font-weight:800;color:#fda4af;">الضحية (طرف خارجي): <span id="invVictimName"></span></div>
+            <div class="muted" id="invVictimDesc" style="font-size:0.82rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Progressive Clues -->
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:10px;">
+          <span class="section-label" style="margin:0;">أدلة التحقيق (3 جولات)</span>
+          <button type="button" class="btn btn-amber btn-sm" id="btnNextClue">كشف الدليل الثاني</button>
+        </div>
+        <div class="stack-sm" id="cluesContainer"></div>
+      </div>
+
+      <!-- Suspects Cards -->
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <span class="section-label" style="margin:0;">ملفات المشتبه فيهم</span>
+          <span class="muted" style="font-size:0.75rem;">اضغط للتفاصيل أو التعليم</span>
+        </div>
+        <div class="suspects-grid" id="suspectsGrid"></div>
+      </div>
+
+      <!-- Proceed to Voting -->
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="btnBackToRoles" style="flex:0.42;">الأدوار</button>
+        <button type="button" class="btn btn-primary" id="btnGoToVote">الانتقال للتصويت الفردي</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: INDIVIDUAL VOTING -->
+    <section id="screenVoting" class="screen">
+      <div class="card card-amber">
+        <div class="flex-between">
+          <span class="section-label" style="margin:0;">التصويت الفردي السري</span>
+          <span class="badge badge-amber" id="voteProgressBadge">0 / 4 صوّتوا</span>
+        </div>
+        <h2 style="font-size:1.25rem;font-weight:900;margin-top:4px;">كل لاعب يختار المشتبه فيه اللي شاكك فيه</h2>
+        <p class="muted" style="margin-top:4px;">مش لازم تتفقوا على شخص واحد! كل لاعب يصوّت بقراره الشخصي، وكل من يصيب المافيوسو يكسب نقطة.</p>
+        <div class="voter-strip" id="voterStrip" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card" id="activeVoterCard">
+        <div class="flex-between" style="margin-bottom:10px;">
+          <div>
+            <span class="muted" style="font-size:0.78rem;">دور التصويت الآن لـ:</span>
+            <h3 id="currentVoterName" style="font-size:1.35rem;font-weight:900;color:var(--amber);">عمر</h3>
+          </div>
+          <span class="badge badge-crimson">صوت واحد نهائي</span>
+        </div>
+        <p class="muted" style="font-size:0.8rem;margin-bottom:10px;">بمجرد الضغط على «تأكيد صوتي» يُقفل اختيارك نهائياً ولا يمكن تغييره.</p>
+
+        <div class="stack-sm" id="voteOptionsList"></div>
+
+        <button type="button" class="btn btn-primary" id="btnConfirmIndividualVote" style="margin-top:14px;" disabled>
+          تأكيد صوتي نهائياً
+        </button>
+      </div>
+
+      <div class="votes-done-box" id="votesDoneCard" style="display:none;">
+        <div style="font-size:2rem;margin-bottom:6px;">🔒</div>
+        <h3 style="font-size:1.25rem;font-weight:900;color:#6ee7b7;">تم قفل أصوات جميع اللاعبين!</h3>
+        <p class="muted" style="margin-top:4px;">لا يمكن تعديل أي صوت الآن. اضغط بالأسفل لبدء العد التنازلي وكشف المافيوسو الحقيقي.</p>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="btnVoteBackToInv" style="flex:0.4;">رجوع للتحقيق</button>
+        <button type="button" class="btn btn-amber" id="btnRevealTruth" disabled>كشف الحقيقة والنتائج</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: TRUTH REVEAL & RESULTS -->
+    <section id="screenReveal" class="screen">
+      <div class="card card-crimson reveal-hero" style="text-align:center;padding:24px 18px;">
+        <div class="reveal-stamp" id="verdictBadge">انتهت القضية</div>
+        <p class="muted" style="margin-top:14px;font-size:0.9rem;">المافيوسو الحقيقي هو:</p>
+        <h2 id="revealCulpritPlayer" style="font-size:2.3rem;font-weight:900;color:#fff;text-shadow:0 0 24px rgba(225,29,72,0.7);margin:4px 0;"></h2>
+        <div id="revealCulpritRole" style="font-size:1rem;font-weight:800;color:var(--amber);"></div>
+        <p id="revealVerdictSummary" style="margin-top:12px;font-size:0.92rem;color:var(--text-1);"></p>
+      </div>
+
+      <!-- Individual Votes Breakdown (Right below Mafioso reveal!) -->
+      <div class="card reveal-section-delayed">
+        <span class="section-label">نتائج اختيارات اللاعبين</span>
+        <div class="stack-sm" id="revealVotesList"></div>
+        <div class="divider"></div>
+        <span class="section-label">توزيع الأصوات على المشتبه فيهم</span>
+        <div class="stack-sm" id="revealVoteTally"></div>
+      </div>
+
+      <!-- How the 3 clues point to the Mafioso -->
+      <div class="card card-amber reveal-section-delayed">
+        <span class="section-label">كيف تشير الأدلة الثلاثة إلى المافيوسو؟</span>
+        <div class="stack-sm" id="revealCluesExplanation"></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btnPlayNextCase">قضية جديدة غير ملعوبة</button>
+        <button type="button" class="btn btn-secondary" id="btnBackHomeFromReveal">الرئيسية</button>
+      </div>
+    </section>
+
+    <!-- Developer Credit Footer -->
+    <footer class="dev-footer">
+      <div class="dev-credit">Developed by : <span>Eng/ Omar Tarshan</span></div>
+      <a class="dev-link-btn" href="https://omartarshan.github.io/Portfolio/links.html" target="_blank" rel="noopener noreferrer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        حساباتي وروابط التواصل
+      </a>
+    </footer>
+  </div>
+
+  <!-- DRAMATIC 3-2-1 COUNTDOWN OVERLAY -->
+  <div class="countdown-overlay" id="countdownOverlay" aria-live="assertive">
+    <span class="badge badge-crimson" style="font-size:0.86rem;padding:6px 16px;">لحظة الحقيقة</span>
+    <div class="countdown-ring">
+      <div class="countdown-num" id="countdownNum">3</div>
+    </div>
+    <p id="countdownCaption" style="font-size:1.1rem;font-weight:800;color:var(--amber);">جاري كشف المافيوسو الحقيقي...</p>
+  </div>
+
+  <!-- MODAL: QR Code Display -->
+  <div class="modal-backdrop" id="modalQr">
+    <div class="modal-card" style="text-align:center;">
+      <div class="flex-between">
+        <span class="badge badge-amber" id="modalQrCharLen">UTF-8 QR</span>
+        <button type="button" class="icon-btn" id="btnCloseQrModal" aria-label="إغلاق">✕</button>
+      </div>
+      <h3 id="modalQrPlayerName" style="font-size:1.45rem;font-weight:900;margin-top:10px;color:var(--amber);"></h3>
+      <p class="muted" style="margin-top:4px;">امسح الكود بكاميرا موبايلك لمعرفة دورك السري أوفلاين (دون كشفه للهوست).</p>
+      <div class="qr-box-wrap" id="modalQrSvgContainer"></div>
+      <p class="muted" style="font-size:0.76rem;margin-bottom:12px;">امسح الكود بأي كاميرا موبايل ليظهر لك ملفك السري كامل بصياغة واضحة وسلسة.</p>
+      <button type="button" class="btn btn-primary" id="btnMarkQrScanned">تم المسح — إغلاق الكود</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Suspect Dossier -->
+  <div class="modal-backdrop" id="modalSuspect">
+    <div class="modal-card">
+      <div class="flex-between">
+        <span class="badge badge-sky" id="modalSuspectPlayer">لاعب</span>
+        <button type="button" class="icon-btn" id="btnCloseSuspectModal" aria-label="إغلاق">✕</button>
+      </div>
+      <h3 id="modalSuspectRole" style="font-size:1.3rem;font-weight:900;margin-top:10px;"></h3>
+      <div class="divider"></div>
+      <div class="stack-sm" style="font-size:0.9rem;">
+        <div><strong style="color:var(--amber);">العلاقة بالضحية:</strong> <span id="modalSuspectRelation"></span></div>
+        <div><strong style="color:#fda4af;">الدافع المحتمل:</strong> <span id="modalSuspectMotive"></span></div>
+        <div><strong style="color:#6ee7b7;">حجة الغياب / الإفادة:</strong> <span id="modalSuspectAlibi"></span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnMarkSuspectRed" style="flex:1;">تعليم كمشتبه به 🔴</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnMarkSuspectGreen" style="flex:1;">استبعاد مؤقت 🟢</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: How to Play -->
+  <div class="modal-backdrop" id="modalHelp">
+    <div class="modal-card">
+      <div class="flex-between">
+        <h3 style="font-size:1.2rem;font-weight:900;">طريقة لعب مافيوسو</h3>
+        <button type="button" class="icon-btn" id="btnCloseHelp" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="divider"></div>
+      <div class="stack-sm" style="font-size:0.88rem;color:var(--text-1);">
+        <p><strong style="color:var(--amber);">1. الضحية خارجية دائماً:</strong> كل اللاعبين (من 3 إلى 8) يأخذون أدوار المشتبه فيهم، واحد فقط منهم هو <strong>المافيوسو</strong> والباقي <strong>مواطنون</strong>.</p>
+        <p><strong style="color:var(--amber);">2. التوزيع السري:</strong> اختر بين <strong>تمرير الموبايل</strong> (اضغط مطوّلاً على البصمة) أو <strong>أكواد QR</strong> ليمسح كل لاعب دوره بكاميرته أوفلاين.</p>
+        <p><strong style="color:var(--amber);">3. 3 جولات تحقيق:</strong> اقرأوا ملف القضية والضحية، وافتحوا دليلاً واحداً في كل جولة مع مؤقت نقاش قابل للتعديل.</p>
+        <p><strong style="color:var(--amber);">4. تصويت فردي حر:</strong> كل لاعب يصوّت للشخص الذي يشك فيه بشكل مستقل (لا يُشترط الإجماع). كل لاعب يصيب المافيوسو يحصل على نقطة، وإذا نجح المافيوسو في خداع الأغلبية يكسب نقطتين!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Leaderboard -->
+  <div class="modal-backdrop" id="modalLeaderboard">
+    <div class="modal-card">
+      <div class="flex-between">
+        <h3 style="font-size:1.2rem;font-weight:900;">لوحة نقاط الجلسة</h3>
+        <button type="button" class="icon-btn" id="btnCloseLeaderboard" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="divider"></div>
+      <div id="leaderboardBody" class="stack-sm"></div>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnResetScores" style="margin-top:14px;width:100%;">تصفير النقاط</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * 1. PURE OFFLINE QR CODE GENERATOR (ISO/IEC 18004, UTF-8 Byte Mode, SVG)
+       *    Compatible with qrcode-generator API: qrcode(0, 'L') -> addData -> make -> createSvgTag
+       * ===================================================================== */
+      const QRMath = (function () {
+        const EXP_TABLE = new Array(256);
+        const LOG_TABLE = new Array(256);
+        for (let i = 0; i < 8; i++) EXP_TABLE[i] = 1 << i;
+        for (let i = 8; i < 256; i++) {
+          EXP_TABLE[i] = EXP_TABLE[i - 4] ^ EXP_TABLE[i - 5] ^ EXP_TABLE[i - 6] ^ EXP_TABLE[i - 8];
+        }
+        for (let i = 0; i < 255; i++) LOG_TABLE[EXP_TABLE[i]] = i;
+        return {
+          glog(n) {
+            if (n < 1) throw new Error('glog(' + n + ')');
+            return LOG_TABLE[n];
+          },
+          gexp(n) {
+            while (n < 0) n += 255;
+            while (n >= 256) n -= 255;
+            return EXP_TABLE[n];
+          }
+        };
+      })();
+
+      function QRPolynomial(num, shift) {
+        let offset = 0;
+        while (offset < num.length && num[offset] === 0) offset++;
+        this.num = new Array(num.length - offset + shift);
+        for (let i = 0; i < num.length - offset; i++) this.num[i] = num[i + offset];
+      }
+      QRPolynomial.prototype.get = function (i) { return this.num[i]; };
+      QRPolynomial.prototype.getLength = function () { return this.num.length; };
+      QRPolynomial.prototype.multiply = function (e) {
+        const num = new Array(this.getLength() + e.getLength() - 1).fill(0);
+        for (let i = 0; i < this.getLength(); i++) {
+          for (let j = 0; j < e.getLength(); j++) {
+            num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i)) + QRMath.glog(e.get(j)));
+          }
+        }
+        return new QRPolynomial(num, 0);
+      };
+      QRPolynomial.prototype.mod = function (e) {
+        if (this.getLength() - e.getLength() < 0) return this;
+        const ratio = QRMath.glog(this.get(0)) - QRMath.glog(e.get(0));
+        const num = this.num.slice();
+        for (let i = 0; i < e.getLength(); i++) {
+          num[i] ^= QRMath.gexp(QRMath.glog(e.get(i)) + ratio);
+        }
+        return new QRPolynomial(num, 0).mod(e);
+      };
+
+      // RS Blocks for Error Correction Level L (Versions 1..12)
+      const RS_BLOCKS_L = {
+        1: [[1, 26, 19]],
+        2: [[1, 44, 34]],
+        3: [[1, 70, 55]],
+        4: [[1, 100, 80]],
+        5: [[1, 134, 108]],
+        6: [[2, 86, 68]],
+        7: [[2, 98, 78]],
+        8: [[2, 121, 97]],
+        9: [[2, 146, 116]],
+        10: [[2, 86, 68], [2, 87, 69]],
+        11: [[4, 101, 81]],
+        12: [[2, 116, 92], [2, 117, 93]],
+        13: [[4, 133, 107]],
+        14: [[3, 145, 115], [1, 146, 116]],
+        15: [[5, 109, 87], [1, 110, 88]],
+        16: [[5, 122, 98], [1, 123, 99]]
+      };
+
+      const PATTERN_POSITION_TABLE = [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74]
+      ];
+
+      function utf8ToBytes(str) {
+        if (typeof TextEncoder !== 'undefined') {
+          return Array.from(new TextEncoder().encode(str));
+        }
+        const utf8 = unescape(encodeURIComponent(str));
+        const out = [];
+        for (let i = 0; i < utf8.length; i++) out.push(utf8.charCodeAt(i));
+        return out;
+      }
+
+      function getBCHDigit(data) {
+        let digit = 0;
+        while (data !== 0) { digit++; data >>>= 1; }
+        return digit;
+      }
+      function getBCHTypeInfo(data) {
+        let d = data << 10;
+        while (getBCHDigit(d) - getBCHDigit(1335) >= 0) {
+          d ^= (1335 << (getBCHDigit(d) - getBCHDigit(1335)));
+        }
+        return ((data << 10) | d) ^ 21522;
+      }
+      function getBCHTypeNumber(data) {
+        let d = data << 12;
+        while (getBCHDigit(d) - getBCHDigit(7973) >= 0) {
+          d ^= (7973 << (getBCHDigit(d) - getBCHDigit(7973)));
+        }
+        return (data << 12) | d;
+      }
+      function getErrorCorrectPolynomial(ecLen) {
+        let a = new QRPolynomial([1], 0);
+        for (let i = 0; i < ecLen; i++) {
+          a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0));
+        }
+        return a;
+      }
+      function getMaskBit(maskPattern, i, j) {
+        switch (maskPattern) {
+          case 0: return (i + j) % 2 === 0;
+          case 1: return i % 2 === 0;
+          case 2: return j % 3 === 0;
+          case 3: return (i + j) % 3 === 0;
+          case 4: return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
+          case 5: return ((i * j) % 2 + (i * j) % 3) === 0;
+          case 6: return ((i * j) % 2 + (i * j) % 3) % 2 === 0;
+          case 7: return ((i * j) % 3 + (i + j) % 2) % 2 === 0;
+          default: return false;
+        }
+      }
+
+      function createQrGenerator(text) {
+        const bytes = utf8ToBytes(text);
+        let typeNumber = 1;
+        for (let v = 1; v <= 16; v++) {
+          const blocks = RS_BLOCKS_L[v];
+          let cap = 0;
+          for (const b of blocks) cap += b[0] * b[2];
+          const overhead = v < 10 ? 2 : 3;
+          if (bytes.length + overhead <= cap) {
+            typeNumber = v;
+            break;
+          }
+          typeNumber = v;
+        }
+
+        const moduleCount = typeNumber * 4 + 17;
+        const rsSpec = RS_BLOCKS_L[typeNumber];
+        const rsBlocks = [];
+        for (const [count, totalCount, dataCount] of rsSpec) {
+          for (let i = 0; i < count; i++) rsBlocks.push({ totalCount, dataCount });
+        }
+
+        // Build bit buffer (Byte mode = 0100)
+        const buffer = [];
+        let bitLength = 0;
+        function putBits(num, length) {
+          for (let i = 0; i < length; i++) {
+            const bit = ((num >>> (length - i - 1)) & 1) === 1;
+            const bufIndex = Math.floor(bitLength / 8);
+            if (buffer.length <= bufIndex) buffer.push(0);
+            if (bit) buffer[bufIndex] |= (0x80 >>> (bitLength % 8));
+            bitLength++;
+          }
+        }
+        putBits(4, 4); // Byte mode
+        putBits(bytes.length, typeNumber < 10 ? 8 : 16);
+        for (const b of bytes) putBits(b, 8);
+
+        let totalDataCount = 0;
+        for (const b of rsBlocks) totalDataCount += b.dataCount;
+        if (bitLength + 4 <= totalDataCount * 8) putBits(0, 4);
+        while (bitLength % 8 !== 0) putBits(0, 1);
+        while (buffer.length < totalDataCount) {
+          buffer.push(0xEC);
+          if (buffer.length >= totalDataCount) break;
+          buffer.push(0x11);
+        }
+
+        // Interleave data & EC codewords
+        let offset = 0;
+        let maxDcCount = 0;
+        let maxEcCount = 0;
+        const dcdata = [];
+        const ecdata = [];
+        for (let r = 0; r < rsBlocks.length; r++) {
+          const dcCount = rsBlocks[r].dataCount;
+          const ecCount = rsBlocks[r].totalCount - dcCount;
+          maxDcCount = Math.max(maxDcCount, dcCount);
+          maxEcCount = Math.max(maxEcCount, ecCount);
+          const dc = buffer.slice(offset, offset + dcCount);
+          offset += dcCount;
+          dcdata.push(dc);
+          const rsPoly = getErrorCorrectPolynomial(ecCount);
+          const rawPoly = new QRPolynomial(dc, rsPoly.getLength() - 1);
+          const modPoly = rawPoly.mod(rsPoly);
+          const ec = new Array(rsPoly.getLength() - 1);
+          for (let i = 0; i < ec.length; i++) {
+            const modIndex = i + modPoly.getLength() - ec.length;
+            ec[i] = modIndex >= 0 ? modPoly.get(modIndex) : 0;
+          }
+          ecdata.push(ec);
+        }
+
+        const data = [];
+        for (let i = 0; i < maxDcCount; i++) {
+          for (let r = 0; r < rsBlocks.length; r++) {
+            if (i < dcdata[r].length) data.push(dcdata[r][i]);
+          }
+        }
+        for (let i = 0; i < maxEcCount; i++) {
+          for (let r = 0; r < rsBlocks.length; r++) {
+            if (i < ecdata[r].length) data.push(ecdata[r][i]);
+          }
+        }
+
+        function buildMatrix(maskPattern, test) {
+          const modules = Array.from({ length: moduleCount }, () => new Array(moduleCount).fill(null));
+          function setupFinder(row, col) {
+            for (let r = -1; r <= 7; r++) {
+              if (row + r <= -1 || moduleCount <= row + r) continue;
+              for (let c = -1; c <= 7; c++) {
+                if (col + c <= -1 || moduleCount <= col + c) continue;
+                const dark =
+                  (0 <= r && r <= 6 && (c === 0 || c === 6)) ||
+                  (0 <= c && c <= 6 && (r === 0 || r === 6)) ||
+                  (2 <= r && r <= 4 && 2 <= c && c <= 4);
+                modules[row + r][col + c] = dark;
+              }
+            }
+          }
+          setupFinder(0, 0);
+          setupFinder(moduleCount - 7, 0);
+          setupFinder(0, moduleCount - 7);
+
+          const pos = PATTERN_POSITION_TABLE[typeNumber - 1];
+          for (let i = 0; i < pos.length; i++) {
+            for (let j = 0; j < pos.length; j++) {
+              const row = pos[i], col = pos[j];
+              if (modules[row][col] !== null) continue;
+              for (let r = -2; r <= 2; r++) {
+                for (let c = -2; c <= 2; c++) {
+                  modules[row + r][col + c] = (r === -2 || r === 2 || c === -2 || c === 2 || (r === 0 && c === 0));
+                }
+              }
+            }
+          }
+
+          for (let r = 8; r < moduleCount - 8; r++) {
+            if (modules[r][6] === null) modules[r][6] = (r % 2 === 0);
+          }
+          for (let c = 8; c < moduleCount - 8; c++) {
+            if (modules[6][c] === null) modules[6][c] = (c % 2 === 0);
+          }
+
+          // Type info (EC Level L = 1)
+          const bits = getBCHTypeInfo((1 << 3) | maskPattern);
+          for (let i = 0; i < 15; i++) {
+            const mod = (!test && ((bits >> i) & 1) === 1);
+            if (i < 6) modules[i][8] = mod;
+            else if (i < 8) modules[i + 1][8] = mod;
+            else modules[moduleCount - 15 + i][8] = mod;
+
+            if (i < 8) modules[8][moduleCount - i - 1] = mod;
+            else if (i < 9) modules[8][15 - i - 1 + 1] = mod;
+            else modules[8][15 - i - 1] = mod;
+          }
+          modules[moduleCount - 8][8] = !test;
+
+          if (typeNumber >= 7) {
+            const vbits = getBCHTypeNumber(typeNumber);
+            for (let i = 0; i < 18; i++) {
+              const mod = (!test && ((vbits >> i) & 1) === 1);
+              modules[Math.floor(i / 3)][i % 3 + moduleCount - 8 - 3] = mod;
+              modules[i % 3 + moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+            }
+          }
+
+          // Map data
+          let inc = -1;
+          let row = moduleCount - 1;
+          let bitIndex = 7;
+          let byteIndex = 0;
+          for (let col = moduleCount - 1; col > 0; col -= 2) {
+            if (col === 6) col--;
+            while (true) {
+              for (let c = 0; c < 2; c++) {
+                if (modules[row][col - c] === null) {
+                  let dark = false;
+                  if (byteIndex < data.length) {
+                    dark = (((data[byteIndex] >>> bitIndex) & 1) === 1);
+                  }
+                  if (getMaskBit(maskPattern, row, col - c)) dark = !dark;
+                  modules[row][col - c] = dark;
+                  bitIndex--;
+                  if (bitIndex === -1) { byteIndex++; bitIndex = 7; }
+                }
+              }
+              row += inc;
+              if (row < 0 || moduleCount <= row) {
+                row -= inc;
+                inc = -inc;
+                break;
+              }
+            }
+          }
+          return modules;
+        }
+
+        // Pick lowest-penalty mask
+        let bestMask = 0;
+        let minLost = Infinity;
+        for (let m = 0; m < 8; m++) {
+          const mat = buildMatrix(m, true);
+          let lost = 0;
+          let darkCount = 0;
+          for (let r = 0; r < moduleCount; r++) {
+            for (let c = 0; c < moduleCount; c++) {
+              if (mat[r][c]) darkCount++;
+              let same = 0;
+              for (let dr = -1; dr <= 1; dr++) {
+                if (r + dr < 0 || r + dr >= moduleCount) continue;
+                for (let dc = -1; dc <= 1; dc++) {
+                  if (c + dc < 0 || c + dc >= moduleCount || (dr === 0 && dc === 0)) continue;
+                  if (mat[r][c] === mat[r + dr][c + dc]) same++;
+                }
+              }
+              if (same > 5) lost += (3 + same - 5);
+            }
+          }
+          const ratio = Math.abs(100 * darkCount / (moduleCount * moduleCount) - 50) / 5;
+          lost += ratio * 10;
+          if (lost < minLost) { minLost = lost; bestMask = m; }
+        }
+
+        const finalMatrix = buildMatrix(bestMask, false);
+        const quiet = 2;
+        const size = moduleCount + quiet * 2;
+        let path = '';
+        for (let r = 0; r < moduleCount; r++) {
+          for (let c = 0; c < moduleCount; c++) {
+            if (finalMatrix[r][c]) {
+              path += `M${c + quiet},${r + quiet}h1v1h-1z`;
+            }
+          }
+        }
+        return {
+          moduleCount,
+          typeNumber,
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#ffffff"/><path d="${path}" fill="#0a0c10"/></svg>`
+        };
+      }
+
+      /* =====================================================================
+       * 2. FISHER-YATES UNBIASED SHUFFLE
+       * ===================================================================== */
+      function fisherYatesShuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      /* =====================================================================
+       * 3. WEB AUDIO SYNTHESIZED NOIR SOUND EFFECTS
+       * ===================================================================== */
+      const SoundFX = (function () {
+        let ctx = null;
+        let enabled = true;
+        function ensure() {
+          if (!enabled) return null;
+          if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            ctx = new AC();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return ctx;
+        }
+        function tone(freq, dur, type, vol, delay) {
+          const c = ensure();
+          if (!c) return;
+          const now = c.currentTime + (delay || 0);
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.12, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+        return {
+          setEnabled(v) { enabled = !!v; },
+          isEnabled() { return enabled; },
+          click() { tone(480, 0.055, 'triangle', 0.06); },
+          startCase() { tone(220, 0.18, 'sine', 0.08, 0); tone(330, 0.22, 'triangle', 0.07, 0.1); },
+          reveal() { tone(260, 0.16, 'sine', 0.09, 0); tone(392, 0.26, 'triangle', 0.09, 0.09); },
+          clue() { tone(311, 0.14, 'sine', 0.08, 0); tone(466, 0.22, 'triangle', 0.08, 0.09); },
+          voteLock() { tone(440, 0.07, 'sine', 0.08, 0); tone(660, 0.11, 'triangle', 0.07, 0.06); },
+          countdownTick(step) {
+            const base = step === 1 ? 155 : step === 2 ? 130 : 110;
+            tone(base, 0.22, 'sine', 0.12, 0);
+            tone(base * 2, 0.08, 'triangle', 0.05, 0.02);
+          },
+          tick() { tone(780, 0.04, 'sine', 0.045); },
+          verdict() {
+            tone(196, 0.35, 'triangle', 0.09, 0);
+            tone(293.6, 0.4, 'sine', 0.09, 0.12);
+            tone(392, 0.55, 'triangle', 0.1, 0.24);
+          }
+        };
+      })();
+
+      /* =====================================================================
+       * 4. 12 HANDCRAFTED CASES (Each with 8 Suspects, External Victim, 3 Converging Clues)
+       *    culpritIndex = 0 in raw definition, ALWAYS Fisher-Yates shuffled on start!
+       * ===================================================================== */
+      const DEFAULT_NAMES = ['عمر', 'مصطفى', 'طارق', 'محمود', 'عبد', 'يوسف', 'كريم', 'زياد'];
+      const AVATAR_COLORS = [
+        { bg: 'rgba(225,29,72,0.2)', fg: '#fda4af' },
+        { bg: 'rgba(245,158,11,0.2)', fg: '#fcd34d' },
+        { bg: 'rgba(56,189,248,0.2)', fg: '#7dd3fc' },
+        { bg: 'rgba(16,185,129,0.2)', fg: '#6ee7b7' },
+        { bg: 'rgba(168,85,247,0.2)', fg: '#d8b4fe' },
+        { bg: 'rgba(251,146,60,0.2)', fg: '#fdba74' },
+        { bg: 'rgba(236,72,153,0.2)', fg: '#f9a8d4' },
+        { bg: 'rgba(99,102,241,0.2)', fg: '#a5b4fc' }
+      ];
+
+      const HANDCRAFTED_CASES = [
+        {
+          id: 'CASE-01',
+          title: 'جريمة قصر الزمالك',
+          category: 'قتل',
+          location: 'قصر الزمالك التاريخي — القاهرة',
+          victim: { name: 'الملياردير رؤوف المنشاوي', desc: 'صاحب إمبراطورية عقارات، وُجد مقتولاً في مكتبه المغلق من الداخل الساعة 11:30 مساءً أثناء حفل عيد ميلاده.' },
+          story: 'انقطعت الكهرباء لمدة 4 دقائق فقط أثناء الحفل، وبعد عودتها اكتشف الجميع باب المكتب مفتوحاً جزئياً ورؤوف فاقداً للحياة وبجواره ساعة يد مكسورة.',
+          clues: [
+            { title: 'الدليل الأول: بطاقة الدخول الإلكترونية', text: 'سجل القصر يثبت أن المكتب لم يُفتح إلا ببطاقة «المستوى الذهبي» التي لا يملكها سوى المقربين من الإدارة المالية أو الأمن.' },
+            { title: 'الدليل الثاني: أثر الحبر الإيطالي', text: 'وُجدت بقعة حبر أزرق نادر من قلم فاخر على مقبض الخزنة، وهي نفس نوعية الأقلام التي يستخدمها من يوقّع العقود الرسمية.' },
+            { title: 'الدليل الثالث: كاميرا الشرفة الخلفية', text: 'التقطت الكاميرا ظلاً لشخص يرتدي ساعة معدنية بسوار مكسور يتسلل من الممر الغربي الساعة 11:28 أثناء انقطاع التيار.' }
+          ],
+          clueLinks: [
+            'كان يملك بطاقة الدخول الذهبية بحكم إدارته المباشرة لعقود الضحية.',
+            'قلمه الإيطالي الفاخر كان مفقوداً من جيبه ومطابقاً لبقع الحبر على الخزنة.',
+            'ساعته المعدنية ظهرت مكسورة السوار في نفس توقيت الكاميرا.'
+          ],
+          suspects: [
+            { role: 'المحامي الخاص', relation: 'المستشار القانوني للضحية منذ 10 سنوات', motive: 'اكتشف الضحية اختلاسه لمليونين من حساب العقود وكان سيُقيله غداً', alibi: 'يدّعي أنه كان يراجع عقداً في الصالون بقلمه الإيطالي، ومعه بطاقة ذهبية وساعته المعدنية معطّلة', qrMotive: 'اختلاس عقود مهدد بالفضيحة', isCulprit: true },
+            { role: 'مدير الأمن', relation: 'رئيس حراسة القصر', motive: 'رؤوف رفض زيادة ميزانية الأمن وهدده بالاستغناء عنه', alibi: 'يحمل البطاقة الذهبية وكان يفحص لوحة الكهرباء في البدروم ولا يحمل أقلاماً', qrMotive: 'تهديد بالفصل من الحراسة' },
+            { role: 'المحاسبة التنفيذية', relation: 'تدير ميزانية الشركة', motive: 'خلاف حاد حول أرباح المشروع الجديد', alibi: 'تملك البطاقة الذهبية وتستخدم أقلاماً فاخرة، لكنها كانت مع الضيوف في القاعة الرئيسية', qrMotive: 'خلاف على أرباح الشركة' },
+            { role: 'الشيف الرئيسي', relation: 'طباخ القصر منذ 5 سنوات', motive: 'أهانه رؤوف أمام الضيوف بسبب العشاء', alibi: 'كان في المطبخ ولا يملك بطاقة ذهبية لكن ساعته المعدنية مكسورة منذ الصباح', qrMotive: 'إهانة قاسية أمام الضيوف' },
+            { role: 'الصحفي الاستقصائي', relation: 'مدعو لتغطية الحفل', motive: 'رؤوف منع نشر تحقيقه عن مخالفات البناء', alibi: 'كان يصوّر في الحديقة الخلفية ويحمل قلماً إيطالياً هدية لكن لا يملك بطاقة دخول', qrMotive: 'منع نشر تحقيق صحفي' },
+            { role: 'المهندس المعماري', relation: 'صمم تجديد القصر', motive: 'لم يستلم مستحقاته المتأخرة', alibi: 'يعرف الممر الغربي جيداً لكنه لا يملك بطاقة ذهبية ولا يرتدي ساعات', qrMotive: 'مستحقات مالية متأخرة' },
+            { role: 'الطبيب الشخصي', relation: 'يتابع صحة رؤوف', motive: 'يعرف أسراراً طبية محرجة للضحية', alibi: 'كان في الشرفة الأمامية مع المدعوين ولا يملك بطاقة المكتب', qrMotive: 'أسرار طبية وديون قديمة' },
+            { role: 'السائق الخاص', relation: 'يقود سيارات العائلة', motive: 'رؤوف حمّله تكلفة حادث قديم', alibi: 'كان ينتظر عند البوابة الرئيسية طوال فترة انقطاع الكهرباء', qrMotive: 'خصومات مالية متكررة' }
+          ]
+        },
+        {
+          id: 'CASE-02',
+          title: 'سرقة ماسة المتحف الكبير',
+          category: 'سرقة',
+          location: 'جناح المجوهرات الملكية — المتحف',
+          victim: { name: 'المتحف الوطني للآثار', desc: 'اختفت «ماسة الفجر» التي تُقدّر بـ 18 مليون دولار من صندوقها الزجاجي المضاد للرصاص دون كسر الزجاج.' },
+          story: 'في ليلة الافتتاح الخاص، أُغلق الجناح 10 دقائق للصيانة الطارئة. عند إعادة فتحه كانت الماسة قد استُبدلت بنسخة زجاجية متقنة.',
+          clues: [
+            { title: 'الدليل الأول: تعطيل حساسات الليزر', text: 'تم إيقاف نظام الليزر بكود مؤقت لا يصدر إلا من لوحة التحكم الداخلية لفريق التقنية أو الترميم.' },
+            { title: 'الدليل الثاني: قفاز سيليكون أبيض', text: 'عُثر داخل سلة المهملات على طرف قفاز سيليكون دقيق يُستخدم في التعامل مع الأحجار الكريمة دون ترك بصمات.' },
+            { title: 'الدليل الثالث: تذكرة شحن دولي', text: 'التقط جهاز الأمن رسالة محذوفة عن طرد سيُشحن فجراً عبر حقيبة أدوات معدنية ثقيلة.' }
+          ],
+          clueLinks: [
+            'يملك صلاحية الدخول المؤقتة للوحة التحكم أثناء الصيانة.',
+            'يستخدم قفازات السيليكون البيضاء يومياً في فحص وتركيب الأحجار.',
+            'حقيبة أدواته المعدنية كانت الوحيدة التي خرجت للفحص الجمركي فجراً.'
+          ],
+          suspects: [
+            { role: 'خبير ترميم المجوهرات', relation: 'المشرف على تثبيت الماسة', motive: 'ديون قمار ضخمة تهدد مستقبله', alibi: 'يملك كود الصيانة وقفازات السيليكون وحقيبة أدوات معدنية ثقيلة', qrMotive: 'ديون ضخمة ومطالبات عاجلة', isCulprit: true },
+            { role: 'مهندسة أنظمة الأمان', relation: 'صممت شبكة الليزر', motive: 'خلاف مع إدارة المتحف على مكافأة العقد', alibi: 'تملك كود الليزر لكنها لا تستخدم قفازات السيليكون ولا تحمل حقيبة أدوات', qrMotive: 'خلاف على مكافأة نظام الأمان' },
+            { role: 'تاجر التحف', relation: 'ضيف شرف في الافتتاح', motive: 'حاول شراء الماسة سابقاً ورفضت الدولة', alibi: 'يحمل قفازات فحص دقيقة لكنه لم يقترب من لوحة التحكم', qrMotive: 'هوس بامتلاك الماسة' },
+            { role: 'مصور الفعاليات', relation: 'يوثق الافتتاح', motive: 'عميل سري عرض عليه مبلغاً مقابل صور قريبة', alibi: 'يحمل حقيبة معدنية للكاميرات لكن ليس لديه كود الصيانة', qrMotive: 'عرض مالي مشبوه' },
+            { role: 'مدير القاعة', relation: 'مسؤول عن تنظيم الضيوف', motive: 'يريد تغطية عجز في ميزانية المعرض', alibi: 'كان يستقبل السفراء عند المدخل ولا يتعامل مع الليزر', qrMotive: 'عجز مالي في المعرض' },
+            { role: 'المرشدة السياحية', relation: 'تعرف كل ممرات المتحف', motive: 'فُصلت مؤقتاً الشهر الماضي', alibi: 'كانت تشرح للزوار في القاعة المجاورة طوال العشر دقائق', qrMotive: 'انتقام من قرار فصلها' },
+            { role: 'فني الإضاءة', relation: 'ضبط كشافات الجناح', motive: 'أجره متأخر منذ ثلاثة أشهر', alibi: 'كان على السلم يغيّر كشافاً ومعه حقيبة أدوات لكن بلا كود ليزر', qrMotive: 'رواتب متأخرة' },
+            { role: 'الصحفية الثقافية', relation: 'تكتب تقريراً عن الماسة', motive: 'تبحث عن سبق صحفي مدوٍ', alibi: 'كانت تجري مقابلة مسجلة في البهو وقت السرقة', qrMotive: 'البحث عن سبق إعلامي' }
+          ]
+        },
+        {
+          id: 'CASE-03',
+          title: 'كأس السم في حفل العشاء',
+          category: 'تسميم',
+          location: 'مطعم النيل البانورامي — الدور 30',
+          victim: { name: 'الناقد الغذائي سليم بدر', desc: 'أشهر ناقد مطاعم في الشرق الأوسط، سقط مغشياً عليه بعد رشفة واحدة من عصير الرمان الخاص به.' },
+          story: 'كان سليم على وشك نشر تقييمه السنوي الذي يُغلق مطاعم ويصنع نجوماً. تبيّن أن الكأس احتوى على مركّب كيميائي سريع المفعول لا طعم له.',
+          clues: [
+            { title: 'الدليل الأول: بقايا المركّب الطبي', text: 'التحليل المعملي أثبت أن المادة السامة تُستخلص من دواء نادر للقلب لا يُصرف إلا لمعرفة طبية أو صيدلانية.' },
+            { title: 'الدليل الثاني: الدخول لممر التقديم', text: 'كاميرا المطبخ أظهرت شخصاً واحداً فقط اقترب من صينية الكؤوس قبل تقديمها بدقيقتين.' },
+            { title: 'الدليل الثالث: منديل معطّر باللافندر', text: 'عُثر تحت طاولة التحضير على منديل قماشي يحمل رائحة عطر لافندر قوي ونادر.' }
+          ],
+          clueLinks: [
+            'خلفيتها الصيدلانية مكنتها من تحضير الجرعة الدقيقة من دواء القلب.',
+            'مرّت بممر التقديم بحجة التأكد من مكونات الطبق الصحي.',
+            'عطر اللافندر الخاص بها تطابق تماماً مع المنديل الموجود تحت الطاولة.'
+          ],
+          suspects: [
+            { role: 'خبيرة التغذية والصيدلانية', relation: 'شريكة سابقة للضحية في كتاب', motive: 'سرق سليم أبحاثها ونسبها لنفسه', alibi: 'لديها خلفية صيدلانية ودخلت ممر التقديم وتضع عطر اللافندر النادر', qrMotive: 'سرقة أبحاثها في كتابه', isCulprit: true },
+            { role: 'صاحب المطعم', relation: 'مضيف العشاء', motive: 'سليم هدده بتقييم نجمة واحدة يدمّر سمعته', alibi: 'دخل ممر التقديم لمتابعة العشاء لكنه لا يملك أي معرفة طبية', qrMotive: 'خوف من تقييم يدمّر مطعمه' },
+            { role: 'الطبيب الصديق', relation: 'صديق قديم للضحية', motive: 'خلاف عائلي قديم حول ميراث', alibi: 'يعرف أدوية القلب جيداً لكنه لم يغادر الطاولة ولم يدخل ممر التقديم', qrMotive: 'خلاف قديم على ميراث' },
+            { role: 'النادل الرئيسي', relation: 'قدّم الكؤوس للطاولة', motive: 'سليم وبّخه بشدة في زيارة سابقة', alibi: 'حمل الصينية لكنه لا يعرف الأدوية ولا يستخدم عطر اللافندر', qrMotive: 'إهانة سابقة أثناء العمل' },
+            { role: 'الشيف المساعدة', relation: 'تُعدّ المشروبات الخاصة', motive: 'تريد الترقية بدل الشيف الحالي', alibi: 'تضع عطر لافندر خفيف لكنها كانت في قسم الحلويات ولا تعرف الأدوية', qrMotive: 'صراع على الترقية' },
+            { role: 'المستثمر الجديد', relation: 'يموّل سلسلة مطاعم منافسة', motive: 'تقييم سليم قد يوقف صفقته', alibi: 'كان يجري مكالمة في الشرفة طوال العشاء', qrMotive: 'حماية صفقة استثمارية' },
+            { role: 'البلوجر الشهيرة', relation: 'منافسة سليم على السوشيال ميديا', motive: 'سليم سخر من محتواها علناً', alibi: 'كانت تصوّر فيديو مباشر على طاولتها وقت تسميم الكأس', qrMotive: 'ثأر من سخرية علنية' },
+            { role: 'مديرة العلاقات العامة', relation: 'نظّمت الدعوة', motive: 'سليم كشف تلاعبها بتقييمات مدفوعة', alibi: 'كانت عند مكتب الاستقبال تستقبل الصحفيين', qrMotive: 'فضيحة تقييمات مدفوعة' }
+          ]
+        },
+        {
+          id: 'CASE-04',
+          title: 'ملفات الابتزاز الأسود',
+          category: 'ابتزاز',
+          location: 'مقر شركة أفق للإنتاج الإعلامي',
+          victim: { name: 'المخرج والمنتج عادل صبحي', desc: 'تلقى رسائل ابتزاز تطالبه بـ 5 ملايين جنيه خلال 24 ساعة وإلا ستُنشر تسجيلات سرية لاجتماعاته.' },
+          story: 'المبتزّ يعمل من داخل الشركة نفسها، فقد وصل إلى غرفة المونتاج المغلقة ونسخ التسجيلات على فلاشة مشفّرة.',
+          clues: [
+            { title: 'الدليل الأول: توقيت النسخ الليلي', text: 'تم نسخ الملفات الساعة 2:15 فجراً من جهاز لا يفتح إلا بحساب إداري أو فني مونتاج.' },
+            { title: 'الدليل الثاني: فلاشة معدنية حمراء', text: 'ترك المبتزّ صورة شاشة ظهر في زاويتها اسم محرك أقراص USB مميز (RED-PRO).' },
+            { title: 'الدليل الثالث: خطأ إملائي متكرر', text: 'رسائل الابتزاز تكرر نفس التعبير الغريب «العدالة المؤجلة» الذي اعتاد شخص واحد استخدامه في إيميلات العمل.' }
+          ],
+          clueLinks: [
+            'يملك حساب دخول ليلي على أجهزة المونتاج.',
+            'يحتفظ بفلاشة معدنية حمراء بنفس الاسم المسجّل.',
+            'استخدم عبارة «العدالة المؤجلة» في مراسلاته الداخلية السابقة.'
+          ],
+          suspects: [
+            { role: 'كبير المونتيرين', relation: 'يعمل في غرفة المونتاج منذ 6 سنوات', motive: 'عادل حذف اسمه من تتر الفيلم الفائز بالجائزة', alibi: 'يملك حساب المونتاج وفلاشة RED-PRO ويكرر عبارة العدالة المؤجلة', qrMotive: 'حذف اسمه من تتر الفيلم', isCulprit: true },
+            { role: 'مديرة الحسابات', relation: 'تراجع ميزانيات الأفلام', motive: 'اكتشفت تجاوزات وتجاهلها عادل', alibi: 'تملك حساباً إدارياً لكنها غادرت الشركة الساعة 6 مساءً ولا تملك فلاشة حمراء', qrMotive: 'تجاهل تقاريرها المالية' },
+            { role: 'كاتب السيناريو', relation: 'مؤلف المسلسل الجديد', motive: 'عادل غيّر نهاية قصته دون إذنه', alibi: 'يكرر عبارة العدالة المؤجلة في نصوصه لكن لا يملك حساب دخول للأجهزة', qrMotive: 'تعديل قصته دون إذنه' },
+            { role: 'مهندس الصوت', relation: 'يسجّل الحوارات', motive: 'لم يحصل على نسبته من الأرباح', alibi: 'يمتلك فلاشة RED-PRO لكنه كان في سفر عمل بالإسكندرية فجراً', qrMotive: 'حرمانه من نسبة الأرباح' },
+            { role: 'الممثلة الصاعدة', relation: 'بطلة العمل السابق', motive: 'عادل استبدلها بممثلة أخرى', alibi: 'لا تملك صلاحية دخول الشركة ليلاً', qrMotive: 'استبعادها من البطولة' },
+            { role: 'مدير التصوير', relation: 'شريك قديم للضحية', motive: 'خلاف فني حاد أمام الطاقم', alibi: 'كان في موقع تصوير خارجي حتى الفجر', qrMotive: 'خلاف فني وإهانة علنية' },
+            { role: 'مساعد الإنتاج', relation: 'ينسق المواعيد', motive: 'يعمل ساعات إضافية بلا أجر', alibi: 'كان يسلم معدات في المخزن ولا يملك حساب مونتاج', qrMotive: 'استغلال في ساعات العمل' },
+            { role: 'مدير التسويق', relation: 'يدير الحملات الإعلانية', motive: 'عادل حمّله فشل الفيلم الأخير', alibi: 'كان في اجتماع مع المعلنين خارج الشركة', qrMotive: 'تحميله فشل الحملة' }
+          ]
+        },
+        {
+          id: 'CASE-05',
+          title: 'اختطاف وريث شركة النيل',
+          category: 'اختطاف',
+          location: 'منتجع الساحل الشمالي الخاص',
+          victim: { name: 'آدم (نجل رئيس مجلس الإدارة)', desc: 'اختفى الشاب آدم من فيلا المنتجع الساعة 8 مساءً وتُركت رسالة فدية تطلب التنازل عن صفقة الأراضي.' },
+          story: 'البوابات كانت مؤمّنة بالكامل، مما يعني أن الخاطف استغل سيارة مصرح لها بالدخول ومعرفة دقيقة بمواعيد الحراسة.',
+          clues: [
+            { title: 'الدليل الأول: تصريح السيارة الدائم', text: 'السيارة التي خرجت وقت الاختطاف تحمل ملصق دخول دائم خاص بعائلة الإدارة أو كبار التنفيذيين.' },
+            { title: 'الدليل الثاني: رمال صفراء ناعمة', text: 'عُثر عند باب الفيلا الخلفي على آثار حذاء به رمال من منطقة الشاطئ الشرقي المعزول.' },
+            { title: 'الدليل الثالث: مكالمة مدتها 12 ثانية', text: 'قبل الاختفاء بدقائق تلقى آدم مكالمة من رقم مسجّل باسم «المدرب» يستدرجه للحديقة.' }
+          ],
+          clueLinks: [
+            'سيارته تحمل ملصق الدخول الدائم للمنتجع.',
+            'حذاؤه الرياضي كان مغطى برمال الشاطئ الشرقي المعزول.',
+            'اسمه محفوظ لدى الضحية بلقب «المدرب» واستدرجه بمكالمة قصيرة.'
+          ],
+          suspects: [
+            { role: 'المدرب الرياضي الشخصي', relation: 'يدرّب آدم يومياً منذ عامين', motive: 'والد آدم رفض تمويل أكاديميته وفضح ديونه', alibi: 'معه تصريح دخول دائم وكان عند الشاطئ الشرقي ومسجّل عند آدم باسم المدرب', qrMotive: 'رفض تمويل أكاديميته', isCulprit: true },
+            { role: 'نائب رئيس الشركة', relation: 'الشريك التنفيذي', motive: 'يريد إجبار الأب على التنازل عن صفقة الأراضي', alibi: 'يملك تصريح دخول دائم لكنه كان في عشاء رسمي وسط المنتجع', qrMotive: 'السيطرة على صفقة الأراضي' },
+            { role: 'مديرة الفيلا', relation: 'تشرف على طاقم الخدمة', motive: 'تخفي اختلاسات في مصاريف المنتجع', alibi: 'تعرف مواعيد الحراسة لكنها لا تملك سيارة بتصريح دائم', qrMotive: 'إخفاء اختلاسات مالية' },
+            { role: 'قبطان اليخت', relation: 'يقود يخت العائلة', motive: 'خلاف حاد على صيانة اليخت', alibi: 'حذاؤه به رمال الشاطئ الشرقي لكنه لم يتصل بآدم', qrMotive: 'خلاف مالي حول اليخت' },
+            { role: 'المحامي المنافس', relation: 'يمثل شركة منافسة', motive: 'تعطيل توقيع العقد', alibi: 'دخل بتصريح زائر مؤقت فقط وليس دائماً', qrMotive: 'تعطيل صفقة منافسة' },
+            { role: 'المهندس الزراعي', relation: 'يشرف على حدائق المنتجع', motive: 'تم تقليص ميزانية فريقه', alibi: 'كان في المشتل الغربي ولم يغادر المنتجع', qrMotive: 'تقليص ميزانية عمله' },
+            { role: 'الصديق الجامعي', relation: 'ضيف آدم في الفيلا', motive: 'غيرة وخلاف قديم على مشروع', alibi: 'لا يملك سيارة بالمنتجع وكان يلعب بلايستيشن مع الحراس', qrMotive: 'غيرة وخلاف على مشروع' },
+            { role: 'منظم الحفلات', relation: 'يجهز حفل الغد', motive: 'الأب ألغى نصف ميزانية الحفل', alibi: 'كان يتابع الإضاءة عند حمام السباحة', qrMotive: 'خسارة أرباح الحفل' }
+          ]
+        },
+        {
+          id: 'CASE-06',
+          title: 'لوحة المزوّر المحترف',
+          category: 'تزوير',
+          location: 'جاليري وسط البلد للفنون',
+          victim: { name: 'دار المزادات العالمية', desc: 'بِيعت لوحة نادرة بمليون دولار، واكتشف المشتري بعد ساعات أنها نسخة مزوّرة طازجة الطلاء!' },
+          story: 'اللوحة الأصلية كانت داخل المخزن المكيّف طوال الأسبوع، ولا بد أن عملية الاستبدال تمت بيد فنان محترف يملك مفاتيح المخزن.',
+          clues: [
+            { title: 'الدليل الأول: رائحة زيت الكتان النادر', text: 'التحليل كشف استخدام زيت كتان بلجيكي نادر في التزوير لا يقتنيه إلا رسامو المدرسة الكلاسيكية.' },
+            { title: 'الدليل الثاني: سجل مفتاح المخزن', text: 'المخزن فُتح مساء الخميس لمدة 25 دقيقة بمفتاح احتياطي لم يُسجّل في الدفتر.' },
+            { title: 'الدليل الثالث: شظية إطار مذهّب', text: 'عُثر في شنطة سيارة أحد المشتبهين على شظية خشب مذهّب مطابقة تماماً لإطار اللوحة الأصلية.' }
+          ],
+          clueLinks: [
+            'يستخدم زيت الكتان البلجيكي في مرسمه الكلاسيكي.',
+            'نسخ المفتاح الاحتياطي أثناء فحصه للوحة قبل المزاد.',
+            'شظية الإطار المذهّب وُجدت في حقيبة سيارته.'
+          ],
+          suspects: [
+            { role: 'الفنان المرمّم', relation: 'يقيّم ويرمّم اللوحات قبل المزاد', motive: 'أُهمل فنه الأصلي وأراد الثراء السريع', alibi: 'يستخدم زيت الكتان البلجيكي، فحص اللوحة بالمخزن، وشوهدت شظية ذهب بسيارته', qrMotive: 'ثراء سريع وانتقام فني', isCulprit: true },
+            { role: 'مديرة الجاليري', relation: 'صاحبة المكان', motive: 'الجاليري مهدد بالإفلاس', alibi: 'تملك مفاتيح المخزن لكنها لا ترسم ولا تستخدم زيت الكتان', qrMotive: 'إنقاذ الجاليري من الإفلاس' },
+            { role: 'أستاذ الفنون الجميلة', relation: 'ناقد فني مدعو للمزاد', motive: 'يؤمن أن اللوحة سُرقت من مجموعته قديماً', alibi: 'يستخدم زيت الكتان البلجيكي لكنه لم يدخل المخزن أبداً', qrMotive: 'استعادة لوحة يعتبرها حقه' },
+            { role: 'نجار الإطارات', relation: 'صنع الإطار الجديد', motive: 'لم يقبض ثمن الإطارات السابقة', alibi: 'توجد شظايا خشب مذهّب بسيارته بحكم عمله لكنه لا يجيد الرسم', qrMotive: 'مستحقات متأخرة' },
+            { role: 'جامع اللوحات', relation: 'منافس في المزاد', motive: 'خسر المزاد لصالح خصمه', alibi: 'لم يزر الجاليري يوم الخميس إطلاقاً', qrMotive: 'خسارة المزاد أمام خصمه' },
+            { role: 'حارس الليل', relation: 'يحرس البوابة الرئيسية', motive: 'راتبه ضعيف ويعاني أزمة مالية', alibi: 'كان عند الكاميرات الأمامية ولا يجيد التزوير', qrMotive: 'ضائقة مالية شديدة' },
+            { role: 'المصورة الفوتوغرافية', relation: 'صوّرت الكتالوج', motive: 'تريد فضح ثغرات أمن الجاليري', alibi: 'انتهت من التصوير يوم الثلاثاء وسافرت', qrMotive: 'خلاف مع إدارة الجاليري' },
+            { role: 'وسيط التأمين', relation: 'أمّن على اللوحة', motive: 'عمولة ضخمة في حال التلاعب', alibi: 'كان في اجتماع بشركة التأمين مساء الخميس', qrMotive: 'عمولة تأمين مشبوهة' }
+          ]
+        },
+        {
+          id: 'CASE-07',
+          title: 'شحنة الميناء المشبوهة',
+          category: 'تهريب',
+          location: 'ميناء الإسكندرية التجاري — رصيف 9',
+          victim: { name: 'هيئة الجمارك والأمن التجاري', desc: 'تم تهريب 4 صناديق آثار فرعونية داخل حاوية «أجهزة طبية» عبرت التفتيش بوثائق مختومة.' },
+          story: 'الحاوية خرجت دون تفتيش يدوي بفضل ختم تخليص سريع وتعديل رقمي في وزن الشحنة قبل الإبحار بساعة.',
+          clues: [
+            { title: 'الدليل الأول: تعديل الوزن الرقمي', text: 'تم تعديل وزن الحاوية في النظام من 4.8 طن إلى 4.1 طن عبر جهاز محمول متصل بشبكة الميناء.' },
+            { title: 'الدليل الثاني: الختم الأخضر السريع', text: 'الوثيقة تحمل ختماً أخضر لا يُصرف إلا عبر مخلص جمركي أو مشرف رصيف معتمد.' },
+            { title: 'الدليل الثالث: تحويل بنكي مشفّر', text: 'رصدت الرقابة تحويلاً مالياً من قبرص وصل لحساب شخص يسافر إلى أثينا غداً صباحاً.' }
+          ],
+          clueLinks: [
+            'يملك صلاحية تعديل بيانات الوزن عبر شبكته المحمولة.',
+            'استخدم الختم الأخضر السريع المعتمد باسمه.',
+            'حجز تذكرة سفر مفاجئة إلى أثينا بعد استلام التحويل.'
+          ],
+          suspects: [
+            { role: 'المخلص الجمركي المعتمد', relation: 'أنهى أوراق الشحنة', motive: 'عرضت عليه العصابة نصف مليون دولار', alibi: 'يملك الختم الأخضر وصلاحية النظام وحجز رحلة غداً إلى أثينا', qrMotive: 'صفقة رشوة ضخمة', isCulprit: true },
+            { role: 'مشرف الرصيف', relation: 'يراقب تحميل الحاويات', motive: 'ديون متراكمة منذ سنوات', alibi: 'يملك الختم الأخضر لكنه لم يلمس النظام الرقمي ولا يملك جواز سفر سارياً', qrMotive: 'ديون متراكمة' },
+            { role: 'مهندس الشبكات', relation: 'يدير سيرفر الميناء', motive: 'غاضب من رفض ترقيته', alibi: 'يملك صلاحية تعديل النظام لكنه لا يملك الختم الأخضر', qrMotive: 'رفض ترقيته السنوية' },
+            { role: 'تاجر الأجهزة الطبية', relation: 'صاحب الحاوية الرسمي', motive: 'أرباحه تراجعت هذا العام', alibi: 'مسافر إلى أثينا للعمل لكنه لم يدخل الميناء ولم يلمس النظام', qrMotive: 'تراجع أرباح شركته' },
+            { role: 'قبطان السفينة', relation: 'مسؤول عن الإبحار', motive: 'يريد اختصار وقت الرسو', alibi: 'كان على جسر القيادة ولم يختم أي مستند جمركي', qrMotive: 'تأخير مكلف للرحلة' },
+            { role: 'سائق الرافعة', relation: 'نقل الحاوية للرصيف', motive: 'تم خصم حوافزه', alibi: 'ينفذ أوامر الورق فقط ولا يعرف محتوى الصناديق', qrMotive: 'خصم حوافز العمل' },
+            { role: 'مفتشة الجودة', relation: 'تفحص الأجهزة الطبية', motive: 'خلاف مع شركة الاستيراد', alibi: 'كانت في إجازة رسمية وقت تعديل الوزن', qrMotive: 'خلاف إداري سابق' },
+            { role: 'مندوب شركة الشحن', relation: 'ينسق مواعيد التسليم', motive: 'ضغط لتسليم الشحنة بسرعة', alibi: 'كان في المكتب الإداري خارج الرصيف', qrMotive: 'ضغط مواعيد التسليم' }
+          ]
+        },
+        {
+          id: 'CASE-08',
+          title: 'اختراق خوادم البنك المركزي',
+          category: 'جرائم إلكترونية',
+          location: 'مركز البيانات الذكي — القرية الذكية',
+          victim: { name: 'بنك الأفق الرقمي', desc: 'تم تحويل 12 مليون جنيه إلى محافظ مشفّرة خلال 90 ثانية عبر ثغرة داخلية (Zero-Day) زُرعت من داخل المبنى.' },
+          story: 'الخوادم مفصولة عن الإنترنت (Air-Gapped)، لذا فالمخترق أوصل جهازاً صغيراً مباشرة بغرفة السيرفرات.',
+          clues: [
+            { title: 'الدليل الأول: بصمة كود بلغة Rust', text: 'تحليل البرمجية الخبيثة أظهر أسلوب كتابة احترافي بلغة Rust مع تعليقات برمجية ساخرة.' },
+            { title: 'الدليل الثاني: دخول غرفة التبريد', text: 'تم فتح باب غرفة السيرفرات الساعة 1:05 ظهراً أثناء استراحة الغداء ببطاقة صيانة.' },
+            { title: 'الدليل الثالث: كابل USB-C أزرق', text: 'سقط غطاء معدني لكابل USB-C أزرق مميز بجوار الخادم رقم 4.' }
+          ],
+          clueLinks: [
+            'المبرمج الوحيد في الفريق المتخصص في لغة Rust.',
+            'دخل غرفة السيرفرات وقت الغداء ببطاقة الصيانة.',
+            'يستخدم كابل USB-C أزرق مفقود الغطاء المعدني.'
+          ],
+          suspects: [
+            { role: 'مهندس الأمن السيبراني', relation: 'يختبر ثغرات البنك', motive: 'البنك باع براءة اختراعه دون مكافأته', alibi: 'يبرمج بلغة Rust، دخل وقت الغداء ببطاقة صيانة، ويملك كابل أزرق ناقص الغطاء', qrMotive: 'سرقة براءة اختراعه', isCulprit: true },
+            { role: 'مدير مركز البيانات', relation: 'يشرف على غرفة السيرفرات', motive: 'خسائر كبيرة في البورصة', alibi: 'يملك بطاقة الصيانة لكنه لا يكتب أكواد Rust ولا يملك كابلاً أزرق', qrMotive: 'خسائر في البورصة' },
+            { role: 'مطورة التطبيقات', relation: 'تبرمج تطبيق الموبايل', motive: 'تم استبعادها من منصب القيادة', alibi: 'تجيد Rust لكنها كانت تتناول الغداء في الكافتيريا أمام الجميع', qrMotive: 'استبعادها من الترقية' },
+            { role: 'فني التبريد والكهرباء', relation: 'يصون مكيفات السيرفرات', motive: 'رفضوا تجديد عقده', alibi: 'دخل غرفة التبريد ومعه كابل أزرق لشحن هاتفه لكنه لا يعرف البرمجة', qrMotive: 'عدم تجديد عقده' },
+            { role: 'مدير العمليات البنكية', relation: 'يراقب التحويلات', motive: 'عليه قروض متعثرة', alibi: 'كان في اجتماع مجلس الإدارة وقت الاختراق', qrMotive: 'قروض بنكية متعثرة' },
+            { role: 'المستشار الخارجي', relation: 'يزور البنك أسبوعياً', motive: 'يعمل سراً لصالح بنك منافس', alibi: 'لم يحصل على بطاقة غرفة السيرفرات أصلاً', qrMotive: 'ولاء لبنك منافس' },
+            { role: 'محللة البيانات', relation: 'تعد تقارير العملاء', motive: 'خلاف مع مديرها المباشر', alibi: 'كانت في الطابق الثالث بعيداً عن مركز البيانات', qrMotive: 'خلاف إداري حاد' },
+            { role: 'موظف الاستقبال', relation: 'يسجل الزوار', motive: 'يعاني من ضغوط مالية', alibi: 'لم يغادر مكتب الاستقبال طوال فترة الغداء', qrMotive: 'ضغوط مالية' }
+          ]
+        },
+        {
+          id: 'CASE-09',
+          title: 'حريق المختبر الكيميائي',
+          category: 'حريق متعمد',
+          location: 'مختبر الدلتا للأبحاث الدوائية',
+          victim: { name: 'الدكتور حاتم (رئيس الأبحاث)', desc: 'احترقت أوراق وعينات دواء جديد ثوري بالكامل قبل ساعات من تسجيل براءة الاختراع.' },
+          story: 'أنظمة الإطفاء التلقائي كانت معطّلة عمداً، والحريق اشتعل بمادة فوسفورية تتفاعل بعد 15 دقيقة من وضعها ليعطي الجاني فرصة للابتعاد.',
+          clues: [
+            { title: 'الدليل الأول: صمام الإطفاء المغلق', text: 'أُغلق صمام المياه الرئيسي في الممر الخلفي بمفتاح ربط مقاس 14.' },
+            { title: 'الدليل الثاني: مادة الفوسفور المؤجّل', text: 'تجهيز الفتيل الفوسفوري يحتاج دقة كيميائية من شخص لديه صلاحية خزانة المواد الخطرة.' },
+            { title: 'الدليل الثالث: حرق طفيف في المعطف', text: 'عُثر على قطعة قماش محترقة من كمّ معطف أبيض يحمل شارة «قسم التركيبات».' }
+          ],
+          clueLinks: [
+            'أغلق صمام الإطفاء بمفتاح ربط من صندوق الصيانة.',
+            'يملك صلاحية خزانة الفوسفور والخبرة الكيميائية.',
+            'معطفه الأبيض من قسم التركيبات به أثر احتراق عند الكم.'
+          ],
+          suspects: [
+            { role: 'باحث قسم التركيبات', relation: 'مساعد د. حاتم الرئيسي', motive: 'د. حاتم رفض وضع اسمه كمخترع شريك', alibi: 'يملك صلاحية الفوسفور، معطفه بقسم التركيبات محترق الكم، وشوهد بالممر الخلفي', qrMotive: 'شطب اسمه من براءة الاختراع', isCulprit: true },
+            { role: 'رئيسة قسم التحاليل', relation: 'منافسة بحثية للضحية', motive: 'الدواء الجديد يلغي مشروعها البحثي', alibi: 'تملك صلاحية المواد الخطرة لكن معطفها بقسم التحاليل وسليم تماماً', qrMotive: 'إلغاء مشروعها البحثي' },
+            { role: 'فني الصيانة', relation: 'مسؤول عن الأنابيب والإطفاء', motive: 'خلاف على بدلات الخطر', alibi: 'يحمل مفتاح ربط 14 لكنه لا يدخل خزانة المواد الكيميائية', qrMotive: 'خصم بدلات الخطر' },
+            { role: 'مندوب شركة أدوية منافسة', relation: 'زار المختبر صباحاً', motive: 'منع طرح الدواء في السوق', alibi: 'لا يرتدي معطف مختبر ولا يملك صلاحية الخزانة', qrMotive: 'حماية مبيعات شركته' },
+            { role: 'طالبة الدكتوراه', relation: 'تتدرب في قسم التركيبات', motive: 'د. حاتم أخّر مناقشة رسالتها', alibi: 'ترتدي معطف قسم التركيبات لكنها لا تملك صلاحية خزانة الفوسفور', qrMotive: 'تأخير رسالة الدكتوراه' },
+            { role: 'مدير المشتريات', relation: 'يوفّر المواد الخام', motive: 'أخفى فواتير وهمية', alibi: 'كان في مكتبه الإداري بالطابق الأرضي', qrMotive: 'إخفاء فواتير وهمية' },
+            { role: 'أمين المخزن', relation: 'يسلم الزجاجيات', motive: 'تم إنذاره بسبب خطأ جرد', alibi: 'غادر المبنى قبل الحريق بساعة كاملة', qrMotive: 'إنذار وظيفي بسبب الجرد' },
+            { role: 'السكرتيرة التنفيذية', relation: 'تحفظ ملفات البراءة', motive: 'راتبها لم يزد منذ 3 سنوات', alibi: 'كانت تحجز تذاكر السفر لمؤتمر البراءة', qrMotive: 'تجاهل زيادة راتبها' }
+          ]
+        },
+        {
+          id: 'CASE-10',
+          title: 'تسريب صفقة الذكاء الاصطناعي',
+          category: 'تجسس صناعي',
+          location: 'برج الابتكار — القاهرة الجديدة',
+          victim: { name: 'شركة نجم للتقنية (StarAI)', desc: 'تسرّبت خوارزمية النموذج السري وسعر المناقصة للشركة المنافسة قبل إعلان النتيجة بساعات.' },
+          story: 'الاجتماع السري لم يحضره سوى 8 أشخاص، وكانت الهواتف مُصادرة عند الباب. التسرّب تم عبر جهاز ذكي مخفي!',
+          clues: [
+            { title: 'الدليل الأول: إشارة بلوتوث خفية', text: 'التقط جهاز الكشف إشارة بلوتوث قصيرة المدى صادرة من نظارة أو ساعة ذكية خلال الاجتماع.' },
+            { title: 'الدليل الثاني: طباعة الملف السري', text: 'تمت طباعة صفحة الأسعار فقط الساعة 4:10 عصراً بكود طابعة قسم الاستراتيجية.' },
+            { title: 'الدليل الثالث: لقاء مقهى الفندق', text: 'شوهد أحد المشتبهين يسلم مظروفاً بنيّاً لشخص غريب في مقهى الفندق المجاور الساعة 6 مساءً.' }
+          ],
+          clueLinks: [
+            'كان يرتدي نظارة ذكية مسجّلة للصوت لم تُصادر عند الباب.',
+            'استخدم كود طابعة قسم الاستراتيجية لطباعة صفحة الأسعار.',
+            'شوهد يسلم المظروف البني في مقهى الفندق المجاور.'
+          ],
+          suspects: [
+            { role: 'محلل الاستراتيجية', relation: 'يعدّ تسعير المناقصات', motive: 'الشركة المنافسة عرضت عليه منصب مدير تنفيذي', alibi: 'يرتدي نظارة ذكية، يملك كود طابعة الاستراتيجية، وشوهد بمقهى الفندق', qrMotive: 'عرض منصب لدى المنافس', isCulprit: true },
+            { role: 'المديرة التقنية', relation: 'قائدة فريق الذكاء الاصطناعي', motive: 'خلاف مع المؤسس حول بيع الشركة', alibi: 'ترتدي ساعة ذكية لكنها لم تستخدم طابعة الاستراتيجية ولم تذهب للفندق', qrMotive: 'خلاف حول بيع الشركة' },
+            { role: 'مدير المبيعات', relation: 'يتواصل مع العملاء', motive: 'عمولته تقلصت هذا الربع', alibi: 'ذهب لمقهى الفندق للقاء عميل لكنه لا يملك كود الطابعة ولا أجهزة ذكية', qrMotive: 'تقليص عمولة المبيعات' },
+            { role: 'المستشار القانوني', relation: 'يراجع العقود السرية', motive: 'لم يحصل على حصته من الأسهم', alibi: 'يملك كود الطابعة لكنه غادر لمنزله مباشرة بعد الاجتماع', qrMotive: 'خلاف على حصة الأسهم' },
+            { role: 'مصمم الواجهات', relation: 'يعرض النماذج الأولية', motive: 'يشعر بالتهميش داخل الفريق', alibi: 'كان يسلم التصميمات في الطابق الرابع بعد الاجتماع', qrMotive: 'شعور بالتهميش المهني' },
+            { role: 'مديرة الموارد البشرية', relation: 'تدير التوظيف', motive: 'تعرف بتقليص قادم للوظائف', alibi: 'لم تدخل غرفة الطباعة ولم تذهب للفندق', qrMotive: 'مخاوف من إعادة الهيكلة' },
+            { role: 'مهندس البنية السحابية', relation: 'يدير الخوادم', motive: 'طلب زيادة راتب ورُفض', alibi: 'لا يرتدي نظارات أو ساعات ذكية', qrMotive: 'رفض زيادة الراتب' },
+            { role: 'المتدرب المتميز', relation: 'يساعد في تجهيز العروض', motive: 'يبحث عن فرصة سريعة بأي ثمن', alibi: 'لم يُسمح له باستخدام طابعة الاستراتيجية', qrMotive: 'طموح غير منضبط' }
+          ]
+        },
+        {
+          id: 'CASE-11',
+          title: 'سقوط نجم المسرح',
+          category: 'تخريب متعمد',
+          location: 'دار الأوبرا والمسرح الكبير',
+          victim: { name: 'الممثل الأول كريم شوقي', desc: 'أُصيب إصابات خطيرة بعد انقطاع حبل الكشاف الضخم وسقوطه على الخشبة في ليلة العرض الافتتاحي.' },
+          story: 'الفحص أثبت أن الحبل الفولاذي لم ينقطع من تلقاء نفسه، بل تم إضعافه بمبرد معدني قبل رفع الستار بنصف ساعة.',
+          clues: [
+            { title: 'الدليل الأول: الصعود لجسر الإضاءة', text: 'الوصول لجسر الإضاءة العلوي يتطلب عبور سلم الكواليس المقفل بمفتاح الطاقم الفني.' },
+            { title: 'الدليل الثاني: برادة حديد على اليد', text: 'أظهر الفحص آثار برادة معدن وزيت شحم على قفاز جلدي أسود.' },
+            { title: 'الدليل الثالث: بديل جاهز للنص', text: 'عُثر في غرفة الملابس على نسخة مشطوبة من الدور الرئيسي مع ملاحظة «الليلة ليلتي».' }
+          ],
+          clueLinks: [
+            'يملك مفتاح الكواليس الفني لصعود الجسر.',
+            'قفازه الجلدي الأسود احتوى على برادة الحديد والشحم.',
+            'كان المستفيد المباشر الذي حفظ الدور بالكامل وكتب «الليلة ليلتي».'
+          ],
+          suspects: [
+            { role: 'الممثل البديل (Understudy)', relation: 'يحفظ دور النجم ويحل محله عند غيابه', motive: 'ظل في ظل كريم 7 سنوات وأراد البطولة أخيراً', alibi: 'استعار مفتاح الكواليس، يرتدي قفازاً جلدياً به برادة، وكتب «الليلة ليلتي»', qrMotive: 'انتزاع دور البطولة', isCulprit: true },
+            { role: 'مهندس الديكور والإضاءة', relation: 'يركب الكشافات', motive: 'كريم أهانه وأجبره على تغيير الديكور', alibi: 'يملك مفتاح الجسر وقفازات بها شحم لكنه لا علاقة له بنص الدور', qrMotive: 'إهانة متكررة من النجم' },
+            { role: 'المخرجة المسرحية', relation: 'تدير العرض', motive: 'كريم يتدخل في رؤيتها الفنية', alibi: 'تملك مفتاح الكواليس لكنها كانت في كابينة الصوت طوال الوقت', qrMotive: 'صراع صلاحيات فني' },
+            { role: 'المنتج المنفذ', relation: 'يموّل المسرحية', motive: 'العرض خاسر ويريد تعويض التأمين', alibi: 'لم يصعد للجسر العلوي ولم يلمس أي أدوات معدنية', qrMotive: 'تحصيل تعويض التأمين' },
+            { role: 'بطلة العرض', relation: 'تشارك كريم المسرح', motive: 'خلاف شخصي قديم مع الضحية', alibi: 'كانت تضع المكياج مع مصففة الشعر قبل رفع الستار', qrMotive: 'خلاف شخصي قديم' },
+            { role: 'مؤلف المسرحية', relation: 'كتب النص', motive: 'كريم حذف أهم مشاهده', alibi: 'كان يجلس في الصف الأول بالصالة مع الجمهور', qrMotive: 'حذف مشاهده المفضلة' },
+            { role: 'مصممة الأزياء', relation: 'تجهز ملابس الممثلين', motive: 'كريم مزّق زيّه غضباً في البروفة', alibi: 'لا تملك مفتاح جسر الإضاءة', qrMotive: 'إتلاف تصميمها في البروفة' },
+            { role: 'عازف الكمان', relation: 'في الأوركسترا', motive: 'خلاف على توقيت الموسيقى', alibi: 'كان يضبط الأوتار في حفرة الأوركسترا', qrMotive: 'خلاف فني في البروفات' }
+          ]
+        },
+        {
+          id: 'CASE-12',
+          title: 'وصية الملياردير المفقودة',
+          category: 'احتيال',
+          location: 'مكتب التوثيق العائلي — المعادي',
+          victim: { name: 'عائلة الراحل فؤاد بيه', desc: 'اختفت الوصية الأصلية التي توزع الثروة بالتساوي، وظهرت وصية بديلة تمنح 80% لصندوق غامض.' },
+          story: 'الوصية كانت محفوظة في ظرف مختوم بالشمع الأحمر، واستُبدلت في صباح يوم قراءة الوصية قبل حضور المحامين.',
+          clues: [
+            { title: 'الدليل الأول: شمع ختم أحمر مقلّد', text: 'الختم الجديد ذاب بدرجة حرارة أقل، وُجدت بقايا نفس الشمع داخل درج مكتب شخص واحد.' },
+            { title: 'الدليل الثاني: الورق القطني الفرنسي', text: 'الوصية المزوّرة مطبوعة على ورق قطني فرنسي نادر يُستخدم في الشهادات البنكية والعقارية.' },
+            { title: 'الدليل الثالث: توكيل الصندوق الغامض', text: 'الوثائق كشفت أن المستفيد الخفي من الصندوق يرتبط برقم هاتف دولي محفوظ لدى أحد الحاضرين.' }
+          ],
+          clueLinks: [
+            'وُجدت بقايا الشمع الأحمر المقلّد في درج مكتبه.',
+            'يمتلك رزمة الورق القطني الفرنسي بحكم عمله العقاري والمالي.',
+            'رقم الصندوق الدولي كان مسجّلاً في سجل مكالماته الأخيرة.'
+          ],
+          suspects: [
+            { role: 'مدير أملاك العائلة', relation: 'يدير عقارات وأرصدة الراحل', motive: 'الوصية الأصلية ستكشف تلاعبه وتنهي وصايته', alibi: 'وُجد الشمع بدرجه، يستخدم الورق القطني، وتواصل مع رقم الصندوق الدولي', qrMotive: 'إخفاء تلاعب والسيطرة على الثروة', isCulprit: true },
+            { role: 'كاتبة التوثيق', relation: 'تحتفظ بملفات الوصايا', motive: 'أزمة مالية عائلية طارئة', alibi: 'تملك الشمع الأحمر لكنها لا تملك الورق القطني ولا علاقة لها بالصندوق', qrMotive: 'أزمة مالية طارئة' },
+            { role: 'ابن الأخ الأكبر', relation: 'أحد الورثة', motive: 'يريد نصيباً أكبر من إخوته', alibi: 'تواصل مع محامٍ دولي لكنه لم يدخل مكتب التوثيق صباحاً', qrMotive: 'طمع في نصيب أكبر' },
+            { role: 'مدير فرع البنك', relation: 'يدير حسابات الراحل', motive: 'يريد إبقاء الأرصدة في بنكه', alibi: 'يستخدم الورق القطني الفرنسي لكنه لم يقترب من الظرف المختوم', qrMotive: 'حماية أرصدة فرعه' },
+            { role: 'الممرضة الخاصة', relation: 'رافقت الراحل في أيامه الأخيرة', motive: 'وعدها الراحل بهدية ولم تُكتب', alibi: 'لم تدخل مكتب التوثيق قبل موعد الجلسة', qrMotive: 'وعد لم يتحقق' },
+            { role: 'الشريك القديم', relation: 'أسس أول شركة مع الراحل', motive: 'يدّعي أن له حصة غير موثقة', alibi: 'وصل متأخراً بعد بدء الجلسة بعشر دقائق', qrMotive: 'نزاع على حصة قديمة' },
+            { role: 'المستشارة الضريبية', relation: 'تراجع التركة', motive: 'تخشى اكتشاف خطأ محاسبي كبير', alibi: 'كانت في مصلحة الضرائب صباحاً بشهادة الموظفين', qrMotive: 'تغطية خطأ محاسبي' },
+            { role: 'أمين المكتبة الخاصة', relation: 'يرتب أوراق الراحل', motive: 'يريد بيع مخطوطات نادرة', alibi: 'لم يغادر قصر المعادي طوال الصباح', qrMotive: 'رغبة في بيع مخطوطات' }
+          ]
+        }
+      ];
+
+      /* =====================================================================
+       * 5. PROCEDURAL INFINITE STORY GENERATOR (3 Intersecting Logical Clues)
+       * ===================================================================== */
+      const GEN_POOLS = {
+        crimes: [
+          { cat: 'قتل', titlePrefix: 'لغز جريمة', verb: 'وُجد فاقداً للحياة في ظروف غامضة' },
+          { cat: 'سرقة', titlePrefix: 'سرقة ملف', verb: 'سُرقت خزنته السرية دون كسر القفل' },
+          { cat: 'تسميم', titlePrefix: 'كأس السم في', verb: 'تعرّض لتسميم غامض أثناء الاجتماع' },
+          { cat: 'ابتزاز', titlePrefix: 'فضيحة ابتزاز', verb: 'تلقى تهديداً بفضح وثائق سرية ما لم يدفع فدية' },
+          { cat: 'تزوير', titlePrefix: 'مؤامرة تزوير', verb: 'استُبدل عقده الأصلي بنسخة مزوّرة متقنة' },
+          { cat: 'جرائم إلكترونية', titlePrefix: 'اختراق سيرفر', verb: 'تم تسريب بياناته المشفرة من داخل المبنى' },
+          { cat: 'اختطاف', titlePrefix: 'اختفاء غامض في', verb: 'اختفى فجأة وتُركت رسالة مشفرة في مكتبه' },
+          { cat: 'تهريب', titlePrefix: 'شحنة سرية في', verb: 'تم تمرير طرد محظور باسمه عبر البوابة الخلفية' }
+        ],
+        locations: [
+          'اليخت الملكي بالبحر الأحمر',
+          'فندق الكونتيننتال القديم',
+          'قطار النوم المتجه لأسوان',
+          'مختبر النيل السري',
+          'قصر الشيخ زايد المعزول',
+          'متحف المخطوطات النادرة',
+          'برج التكنولوجيا الذكي',
+          'مسرح المدينة التاريخي'
+        ],
+        victims: [
+          { name: 'رجل الأعمال طاهر السيوفي', desc: 'مستثمر شهير كان يستعد لإعلان قرار مفاجئ يغيّر مصير الجميع.' },
+          { name: 'الدكتورة ليلى منصور', desc: 'عالمة مرموقة كانت تحمل مفتاح مشروع سري يساوي الملايين.' },
+          { name: 'المنتج العالمي نادر عزمي', desc: 'شخصية نافذة لها أعداء كثيرون داخل دائرته المقربة.' },
+          { name: 'المصرفي الكبير هشام الجندي', desc: 'يدير حسابات سرية لعدة شخصيات وكان سيكشف تلاعباً خطيراً.' },
+          { name: 'جامع التحف فريد الألفي', desc: 'يمتلك قطعة نادرة لا تُقدّر بثمن أثارت طمع الحاضرين.' }
+        ],
+        // 3 orthogonal trait axes so intersection of (A, B, C) uniquely identifies the Mafioso!
+        accessTraits: [
+          { tag: 'بطاقة الدخول الماستر', clueTitle: 'الدليل الأول: سجل الدخول المقفل', clueText: 'المكان لم يُفتح إلا عبر «بطاقة الدخول الماستر» التي لا يحملها سوى أصحاب الصلاحية الإدارية أو الأمنية.', link: 'كان يحمل بطاقة الدخول الماستر وقت الحادث.' },
+          { tag: 'مفتاح الممر الخلفي', clueTitle: 'الدليل الأول: الباب السري', clueText: 'الجاني تسلل عبر «الممر الخلفي للخدمات» الذي لا يعرف مفتاحه إلا المقربون من التشغيل.', link: 'يمتلك نسخة من مفتاح الممر الخلفي.' },
+          { tag: 'كود الخزنة الليلي', clueTitle: 'الدليل الأول: كود التوقيت الليلي', clueText: 'النظام سجّل دخولاً بـ«الكود الليلي المؤقت» الذي يُصرف لفريق العمل المتأخر فقط.', link: 'استخدم الكود الليلي المؤقت المسجّل باسمه.' }
+        ],
+        methodTraits: [
+          { tag: 'قفاز لاتكس أسود', clueTitle: 'الدليل الثاني: أثر القفاز', clueText: 'عُثر في موقع الحادث على قطعة صغيرة من «قفاز لاتكس أسود» استُخدم لإخفاء البصمات.', link: 'شوهد يرتدي قفازات لاتكس سوداء في نفس اليوم.' },
+          { tag: 'فلاشة مشفّرة فضية', clueTitle: 'الدليل الثاني: أداة رقمية', clueText: 'النظام رصد توصيل «فلاشة مشفّرة فضية» عالية السرعة لمدة 40 ثانية فقط.', link: 'يحتفظ بفلاشة مشفّرة فضية مطابقة للسجل.' },
+          { tag: 'قلم حبر أخضر نادر', clueTitle: 'الدليل الثاني: بقعة حبر نادرة', clueText: 'وُجدت بقعة من «حبر أخضر فرنسي نادر» على الورقة التي تركها الجاني.', link: 'يستخدم قلماً بحبر أخضر فرنسي نادر دائماً.' }
+        ],
+        traceTraits: [
+          { tag: 'عطر خشب العود الداكن', clueTitle: 'الدليل الثالث: الأثر العطري', clueText: 'أكد الشاهد أنه شمّ رائحة «عطر خشب العود الداكن» القوية في الممر لحظة هروب الجاني.', link: 'رائحة عطر خشب العود الداكن الخاص به تطابقت مع شهادة الشاهد.' },
+          { tag: 'ساعة بشاشة مشروخة', clueTitle: 'الدليل الثالث: لقطة الكاميرا', clueText: 'التقطت الكاميرا الجانبية معصم شخص يرتدي «ساعة بشاشة مشروخة» يغادر بسرعة.', link: 'ساعته ذات الشاشة المشروخة ظهرت بوضوح في اللقطة.' },
+          { tag: 'ندبة أو طين حديقة رطب', clueTitle: 'الدليل الثالث: آثار الحذاء', clueText: 'عُثر عند المخرج على آثار «طين حديقة رطب» يدل على أن الجاني مرّ بالسور الشرقي.', link: 'حذاؤه كان ملوثاً بنفس طين الحديقة الرطب.' }
+        ],
+        archetypes: [
+          { role: 'المستشار القانوني', rel: 'يتولى العقود السرية للضحية', motive: 'نزاع على عمولة ضخمة وأسرار قانونية' },
+          { role: 'مدير الأمن الخاص', rel: 'يشرف على الكاميرات والحراسة', motive: 'تهديد بالفصل الفوري بعد ثغرة سابقة' },
+          { role: 'خبيرة التحليل المالي', rel: 'تراجع الحسابات والأرصدة', motive: 'اكتشاف تلاعب مالي يهدد مسيرتها' },
+          { role: 'المهندس التقني', rel: 'يدير الأنظمة الذكية بالمكان', motive: 'الضحية استولى على مشروعه دون مقابل' },
+          { role: 'الشريك السابق', rel: 'أسس العمل مع الضحية قبل سنوات', motive: 'ثأر قديم بعد إقصائه من الإدارة' },
+          { role: 'الصحفي المتخفي', rel: 'يتابع أخبار الضحية عن قرب', motive: 'الضحية منعه من نشر فضيحة كبرى' },
+          { role: 'الطبيب المرافق', rel: 'يعرف أدق تفاصيل صحة الضحية', motive: 'ديون متراكمة وضغط مالي شديد' },
+          { role: 'منسقة العمليات', rel: 'تنظم جدول المواعيد والسفر', motive: 'إهانة علنية وحرمان من الترقية' },
+          { role: 'تاجر التحف', rel: 'يتعامل مع مقتنيات الضحية', motive: 'صفقة قديمة خسر فيها كل مدخراته' },
+          { role: 'مساعد المدير', rel: 'يمسك بمفاتيح المكتب والملفات', motive: 'إرهاق مستمر وتجاهل لمستحقاته' }
+        ]
+      };
+
+      function generateProceduralCase(playerCount) {
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const crime = pick(GEN_POOLS.crimes);
+        const loc = pick(GEN_POOLS.locations);
+        const victim = pick(GEN_POOLS.victims);
+        const acc = pick(GEN_POOLS.accessTraits);
+        const met = pick(GEN_POOLS.methodTraits);
+        const trc = pick(GEN_POOLS.traceTraits);
+
+        const archetypes = fisherYatesShuffle(GEN_POOLS.archetypes).slice(0, Math.max(playerCount, 8));
+        const suspects = archetypes.map((arc, idx) => {
+          if (idx === 0) {
+            return {
+              role: arc.role,
+              relation: arc.rel,
+              motive: arc.motive,
+              alibi: `شوهد يحمل (${acc.tag})، ومعه (${met.tag})، كما يطابق أثر (${trc.tag}) لكنه ينكر التواجد وقت الحادث.`,
+              qrMotive: arc.motive.slice(0, 32),
+              isCulprit: true
+            };
+          }
+          // Give innocent suspects 1 or 2 decoy traits (never all 3!) for realistic red herrings
+          const pattern = idx % 4;
+          const decoyTraits = [];
+          if (pattern === 0) decoyTraits.push(acc.tag, met.tag);
+          else if (pattern === 1) decoyTraits.push(met.tag, trc.tag);
+          else if (pattern === 2) decoyTraits.push(acc.tag, trc.tag);
+          else decoyTraits.push(idx % 2 === 0 ? acc.tag : trc.tag);
+
+          return {
+            role: arc.role,
+            relation: arc.rel,
+            motive: arc.motive,
+            alibi: `يدّعي أنه كان مع الحضور، ويمتلك فقط (${decoyTraits.join(' و ')}) دون أي صلة بباقي الأدلة.`,
+            qrMotive: arc.motive.slice(0, 32),
+            isCulprit: false
+          };
+        });
+
+        const randCode = Math.floor(1000 + Math.random() * 9000);
+        return {
+          id: 'GEN-' + randCode,
+          isGenerated: true,
+          title: `${crime.titlePrefix} ${loc}`,
+          category: crime.cat,
+          location: loc,
+          victim,
+          story: `خلال تجمع خاص في ${loc}، ${victim.name} ${crime.verb}. الأبواب أُغلقت فوراً ولا يوجد خارج الشبهة سوى الحاضرين!`,
+          clues: [
+            { title: acc.clueTitle, text: acc.clueText },
+            { title: met.clueTitle, text: met.clueText },
+            { title: trc.clueTitle, text: trc.clueText }
+          ],
+          clueLinks: [acc.link, met.link, trc.link],
+          suspects
+        };
+      }
+
+      /* =====================================================================
+       * 6. PERSISTENCE (Safe LocalStorage Wrapper)
+       * ===================================================================== */
+      const STORAGE_KEY = 'mafioso_game_state_v1';
+      function loadSavedData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { playedIds: [], scores: {}, customNames: [], playerCount: 4, mode: 'pass' };
+      }
+      function saveData(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      /* =====================================================================
+       * 7. APPLICATION STATE
+       * ===================================================================== */
+      const saved = loadSavedData();
+      const state = {
+        playerCount: Math.min(8, Math.max(3, saved.playerCount || 4)),
+        customNames: Array.isArray(saved.customNames) ? saved.customNames : [],
+        mode: saved.mode === 'qr' ? 'qr' : 'pass',
+        playedIds: Array.isArray(saved.playedIds) ? saved.playedIds : [],
+        scores: saved.scores && typeof saved.scores === 'object' ? saved.scores : {},
+        libraryFilter: 'all',
+
+        // Active Game Session
+        currentCase: null,
+        assignments: [], // [{ playerIndex, playerName, suspect, isMafioso, scanned, mark, color }]
+        passIndex: 0,
+        revealedClues: 1,
+
+        // Timer
+        timerMinutes: 5,
+        timerSecondsLeft: 300,
+        timerRunning: false,
+        timerInterval: null,
+
+        // Individual Voting
+        activeVoterIdx: 0,
+        votes: {}, // { voterIdx: targetIdx }
+        pendingChoice: null,
+
+        // Active Modal Context
+        activeQrIdx: null,
+        activeSuspectIdx: null
+      };
+
+      /* =====================================================================
+       * 8. DOM HELPERS & NAVIGATION
+       * ===================================================================== */
+      const $ = (id) => document.getElementById(id);
+      let toastTimeout = null;
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => t.classList.remove('show'), 2400);
+      }
+
+      function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+        const target = $(screenId);
+        if (target) target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function persistPrefs() {
+        saveData({
+          playedIds: state.playedIds,
+          scores: state.scores,
+          customNames: state.customNames,
+          playerCount: state.playerCount,
+          mode: state.mode
+        });
+      }
+
+      /* =====================================================================
+       * 9. HOME SCREEN RENDERING
+       * ===================================================================== */
+      function renderHome() {
+        $('statPlayedCount').textContent = String(state.playedIds.length);
+        $('playerCountLabel').textContent = state.playerCount + ' لاعبين';
+
+        // Count pills 3..8
+        const pillsEl = $('countPills');
+        pillsEl.innerHTML = '';
+        for (let n = 3; n <= 8; n++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'count-pill' + (state.playerCount === n ? ' active' : '');
+          btn.textContent = String(n);
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            state.playerCount = n;
+            persistPrefs();
+            renderHome();
+          });
+          pillsEl.appendChild(btn);
+        }
+
+        // Player name inputs with exact required placeholders
+        const inputsEl = $('playersInputs');
+        inputsEl.innerHTML = '';
+        for (let i = 0; i < state.playerCount; i++) {
+          const wrap = document.createElement('div');
+          wrap.className = 'input-wrap';
+          const num = document.createElement('span');
+          num.className = 'input-num';
+          num.textContent = String(i + 1);
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'text-input';
+          inp.maxLength = 18;
+          inp.placeholder = DEFAULT_NAMES[i];
+          inp.value = state.customNames[i] || '';
+          inp.setAttribute('aria-label', 'اسم اللاعب ' + (i + 1));
+          inp.addEventListener('input', (e) => {
+            state.customNames[i] = e.target.value;
+            persistPrefs();
+          });
+          wrap.appendChild(num);
+          wrap.appendChild(inp);
+          inputsEl.appendChild(wrap);
+        }
+
+        // Mode buttons
+        $('modePassBtn').classList.toggle('active', state.mode === 'pass');
+        $('modeQrBtn').classList.toggle('active', state.mode === 'qr');
+      }
+
+      function getResolvedPlayerNames() {
+        const names = [];
+        for (let i = 0; i < state.playerCount; i++) {
+          const raw = (state.customNames[i] || '').trim();
+          names.push(raw || DEFAULT_NAMES[i]);
+        }
+        return names;
+      }
+
+      /* =====================================================================
+       * 10. CASE LIBRARY RENDERING
+       * ===================================================================== */
+      function renderLibrary() {
+        const tabs = $('libraryFilterTabs').querySelectorAll('.filter-tab');
+        tabs.forEach((t) => t.classList.toggle('active', t.dataset.filter === state.libraryFilter));
+
+        const listEl = $('casesList');
+        listEl.innerHTML = '';
+        const filtered = HANDCRAFTED_CASES.filter((c) => {
+          const isPlayed = state.playedIds.includes(c.id);
+          if (state.libraryFilter === 'unplayed') return !isPlayed;
+          if (state.libraryFilter === 'played') return isPlayed;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="card" style="text-align:center;"><p class="muted">لا توجد قضايا في هذا التصنيف حالياً. يمكنك استخدام المولّد اللانهائي أو تصفير السجل.</p></div>`;
+          return;
+        }
+
+        filtered.forEach((c) => {
+          const isPlayed = state.playedIds.includes(c.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'case-item' + (isPlayed ? ' played' : '');
+          btn.innerHTML = `
+            <div class="case-item-top">
+              <span class="case-item-title">${c.title}</span>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <span class="badge badge-crimson">${c.category}</span>
+                ${isPlayed ? '<span class="badge badge-emerald">تم لعبها ✓</span>' : '<span class="badge badge-amber">جديدة</span>'}
+              </div>
+            </div>
+            <div class="case-item-summary">${c.story}</div>
+            <div class="muted" style="font-size:0.76rem;">المكان: ${c.location} • الضحية: ${c.victim.name}</div>
+          `;
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            startCaseSession(c);
+          });
+          listEl.appendChild(btn);
+        });
+      }
+
+      /* =====================================================================
+       * 11. START GAME SESSION (Dynamic N-Player Scaling + Fisher-Yates)
+       * ===================================================================== */
+      function startCaseSession(caseObj) {
+        stopTimer();
+        SoundFX.startCase();
+        const playerNames = getResolvedPlayerNames();
+        const n = playerNames.length;
+
+        // 1. Separate culprit suspect from innocents
+        const culpritSuspect = caseObj.suspects.find((s) => s.isCulprit) || caseObj.suspects[0];
+        const innocentPool = caseObj.suspects.filter((s) => s !== culpritSuspect);
+
+        // 2. Randomly pick (N - 1) innocents via Fisher-Yates
+        const selectedInnocents = fisherYatesShuffle(innocentPool).slice(0, n - 1);
+
+        // 3. Combine culprit + selected innocents and Fisher-Yates shuffle the roles!
+        //    This guarantees ZERO position/index/job bias for who becomes Mafioso!
+        const shuffledRoles = fisherYatesShuffle([culpritSuspect, ...selectedInnocents]);
+        const shuffledColors = fisherYatesShuffle(AVATAR_COLORS);
+
+        state.currentCase = caseObj;
+        state.assignments = playerNames.map((name, idx) => ({
+          playerIndex: idx,
+          playerName: name,
+          suspect: shuffledRoles[idx],
+          isMafioso: !!shuffledRoles[idx].isCulprit,
+          scanned: false,
+          mark: null, // 'suspect' | 'cleared' | null
+          color: shuffledColors[idx % shuffledColors.length]
+        }));
+
+        state.passIndex = 0;
+        state.revealedClues = 1;
+        state.votes = {};
+        state.activeVoterIdx = 0;
+        state.pendingChoice = null;
+        state.timerSecondsLeft = state.timerMinutes * 60;
+
+        renderRoleDistributionScreen();
+        showScreen('screenRoles');
+      }
+
+      /* =====================================================================
+       * 12. SECRET ROLE DISTRIBUTION (Pass & Play + Offline UTF-8 QR)
+       * ===================================================================== */
+      function buildQrPayload(assignment) {
+        const s = assignment.suspect;
+        if (assignment.isMafioso) {
+          return `أنت المافيوسو يا ${assignment.playerName}! دورك: ${s.role} (${s.relation}). دافعك: ${s.motive}. إفادتك أمامهم: ${s.alibi}. حاول تضليلهم ولا تنكشف!`;
+        }
+        return `أنت مواطن بريء يا ${assignment.playerName}. دورك: ${s.role} (${s.relation}). الشبهة حولك: ${s.motive}. إفادتك: ${s.alibi}. ساعد في كشف المافيوسو!`;
+      }
+
+      function renderRoleDistributionScreen() {
+        const c = state.currentCase;
+        $('roleCaseType').textContent = c.isGenerated ? `${c.category} • قضية مولّدة` : c.category;
+        $('roleCaseTitle').textContent = c.title;
+        $('roleCaseIntro').textContent = `الضحية: ${c.victim.name} — ${c.location}`;
+
+        if (state.mode === 'pass') {
+          $('passPlayPanel').style.display = 'block';
+          $('qrPanel').style.display = 'none';
+          renderPassPlayer();
+        } else {
+          $('passPlayPanel').style.display = 'none';
+          $('qrPanel').style.display = 'block';
+          renderQrGrid();
+        }
+      }
+
+      function renderPassPlayer() {
+        const total = state.assignments.length;
+        const a = state.assignments[state.passIndex];
+        $('passProgressBadge').textContent = `${state.passIndex + 1} / ${total}`;
+        $('passCurrentPlayerName').textContent = a.playerName;
+        $('passLockedState').style.display = 'block';
+        $('passRevealedState').style.display = 'none';
+        $('holdProgressCircle').style.strokeDashoffset = '490';
+      }
+
+      function revealPassSecretCard() {
+        SoundFX.reveal();
+        const a = state.assignments[state.passIndex];
+        const cardEl = $('passSecretCard');
+        const isLast = state.passIndex === state.assignments.length - 1;
+
+        if (a.isMafioso) {
+          cardEl.className = 'secret-reveal-box card-crimson';
+          cardEl.innerHTML = `
+            <div class="secret-role-tag" style="color:#fda4af;">أنت المافيوسو! 🔴</div>
+            <div class="stack-sm" style="font-size:0.9rem;">
+              <div><strong style="color:var(--amber);">شخصيتك:</strong> ${a.suspect.role}</div>
+              <div><strong style="color:var(--amber);">علاقتك بالضحية:</strong> ${a.suspect.relation}</div>
+              <div><strong style="color:#fda4af;">دافعك الحقيقي:</strong> ${a.suspect.motive}</div>
+              <div><strong style="color:var(--text-1);">هدفك:</strong> تظاهر بالبراءة، وجّه الشك لغيرك، ولا تنكشف أمام الأدلة الثلاثة!</div>
+            </div>
+          `;
+        } else {
+          cardEl.className = 'secret-reveal-box card-emerald';
+          cardEl.innerHTML = `
+            <div class="secret-role-tag" style="color:#6ee7b7;">أنت مواطن بريء 🟢</div>
+            <div class="stack-sm" style="font-size:0.9rem;">
+              <div><strong style="color:var(--amber);">شخصيتك:</strong> ${a.suspect.role}</div>
+              <div><strong style="color:var(--amber);">علاقتك بالضحية:</strong> ${a.suspect.relation}</div>
+              <div><strong style="color:var(--text-1);">موضع الشبهة حولك:</strong> ${a.suspect.motive}</div>
+              <div><strong style="color:#6ee7b7;">حجة غيابك:</strong> ${a.suspect.alibi}</div>
+            </div>
+          `;
+        }
+
+        $('btnNextPassPlayer').textContent = isLast
+          ? 'أخفِ البطاقة وابدأ غرفة التحقيق'
+          : `أخفِ البطاقة ومرّر إلى ${state.assignments[state.passIndex + 1].playerName}`;
+
+        $('passLockedState').style.display = 'none';
+        $('passRevealedState').style.display = 'block';
+      }
+
+      // Long-press logic for Pass & Play
+      let holdRaf = null;
+      let holdStart = 0;
+      const HOLD_MS = 620;
+      function startHold(e) {
+        e.preventDefault();
+        if (holdRaf) cancelAnimationFrame(holdRaf);
+        const btn = $('holdRevealBtn');
+        btn.classList.add('holding');
+        holdStart = performance.now();
+        function step(now) {
+          const pct = Math.min(1, (now - holdStart) / HOLD_MS);
+          $('holdProgressCircle').style.strokeDashoffset = String(490 * (1 - pct));
+          if (pct >= 1) {
+            btn.classList.remove('holding');
+            holdRaf = null;
+            revealPassSecretCard();
+            return;
+          }
+          holdRaf = requestAnimationFrame(step);
+        }
+        holdRaf = requestAnimationFrame(step);
+      }
+      function cancelHold() {
+        if (holdRaf) {
+          cancelAnimationFrame(holdRaf);
+          holdRaf = null;
+        }
+        $('holdRevealBtn').classList.remove('holding');
+        $('holdProgressCircle').style.strokeDashoffset = '490';
+      }
+
+      function renderQrGrid() {
+        const scannedCount = state.assignments.filter((a) => a.scanned).length;
+        $('qrProgressBadge').textContent = `${scannedCount} / ${state.assignments.length} تم المسح`;
+        const grid = $('qrPlayersGrid');
+        grid.innerHTML = '';
+
+        state.assignments.forEach((a, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'qr-player-btn' + (a.scanned ? ' scanned' : '');
+          btn.innerHTML = `
+            <div style="text-align:right;">
+              <div style="font-weight:800;font-size:0.96rem;">${a.playerName}</div>
+              <div class="muted" style="font-size:0.74rem;">${a.scanned ? 'تم المسح ✓' : 'اضغط لإظهار QR'}</div>
+            </div>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${a.scanned ? '#6ee7b7' : '#f59e0b'}" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
+          `;
+          btn.addEventListener('click', () => openQrModal(idx));
+          grid.appendChild(btn);
+        });
+      }
+
+      function openQrModal(idx) {
+        SoundFX.click();
+        state.activeQrIdx = idx;
+        const a = state.assignments[idx];
+        const payload = buildQrPayload(a);
+        const qr = createQrGenerator(payload);
+        $('modalQrPlayerName').textContent = `كود ${a.playerName} السري`;
+        $('modalQrCharLen').textContent = `${payload.length} حرف • QR v${qr.typeNumber}`;
+        $('modalQrSvgContainer').innerHTML = qr.svg;
+        $('modalQr').classList.add('open');
+      }
+
+      /* =====================================================================
+       * 13. INVESTIGATION ROOM & TIMER
+       * ===================================================================== */
+      function enterInvestigationRoom() {
+        renderInvestigationRoom();
+        showScreen('screenInvestigation');
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function updateTimerUI() {
+        $('timerDisplay').textContent = formatTime(state.timerSecondsLeft);
+        $('btnTimerToggle').textContent = state.timerRunning ? 'إيقاف' : 'ابدأ';
+        const isUrgent = state.timerRunning && state.timerSecondsLeft <= 30 && state.timerSecondsLeft > 0;
+        $('timerBar').classList.toggle('urgent', isUrgent);
+      }
+
+      function stopTimer() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+        state.timerRunning = false;
+        updateTimerUI();
+      }
+
+      function toggleTimer() {
+        SoundFX.click();
+        if (state.timerRunning) {
+          stopTimer();
+          return;
+        }
+        if (state.timerSecondsLeft <= 0) state.timerSecondsLeft = state.timerMinutes * 60;
+        state.timerRunning = true;
+        updateTimerUI();
+        state.timerInterval = setInterval(() => {
+          state.timerSecondsLeft--;
+          if (state.timerSecondsLeft <= 30 && state.timerSecondsLeft > 0) {
+            SoundFX.tick();
+          }
+          if (state.timerSecondsLeft <= 0) {
+            state.timerSecondsLeft = 0;
+            stopTimer();
+            SoundFX.verdict();
+            showToast('انتهى وقت النقاش! حان وقت التصويت الفردي.');
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+
+      function renderInvestigationRoom() {
+        const c = state.currentCase;
+        $('invCaseCategory').textContent = c.category;
+        $('invRoundBadge').textContent = `الجولة ${state.revealedClues} / 3`;
+        $('invCaseTitle').textContent = c.title;
+        $('invCaseStory').textContent = c.story;
+        $('invVictimName').textContent = c.victim.name;
+        $('invVictimDesc').textContent = c.victim.desc;
+
+        // Next clue button
+        const nextBtn = $('btnNextClue');
+        if (state.revealedClues === 1) {
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.textContent = 'كشف الدليل الثاني';
+        } else if (state.revealedClues === 2) {
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.textContent = 'كشف الدليل الثالث';
+        } else {
+          nextBtn.style.display = 'none';
+        }
+
+        // Clues list
+        const cluesEl = $('cluesContainer');
+        cluesEl.innerHTML = '';
+        c.clues.forEach((clue, idx) => {
+          if (idx < state.revealedClues) {
+            const div = document.createElement('div');
+            div.className = 'clue-card';
+            div.innerHTML = `
+              <div style="font-size:0.86rem;font-weight:800;color:var(--amber);margin-bottom:4px;">${clue.title}</div>
+              <div style="font-size:0.88rem;color:var(--text-0);">${clue.text}</div>
+            `;
+            cluesEl.appendChild(div);
+          } else {
+            const lock = document.createElement('div');
+            lock.className = 'clue-locked';
+            lock.innerHTML = `<span>الدليل رقم ${idx + 1} (مغلق حتى الجولة ${idx + 1})</span><span>🔒</span>`;
+            cluesEl.appendChild(lock);
+          }
+        });
+
+        // Suspects grid
+        const grid = $('suspectsGrid');
+        grid.innerHTML = '';
+        state.assignments.forEach((a, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'suspect-card' +
+            (a.mark === 'suspect' ? ' marked-suspect' : '') +
+            (a.mark === 'cleared' ? ' marked-cleared' : '');
+          const markBadge = a.mark === 'suspect'
+            ? '<span class="badge badge-crimson" style="font-size:0.68rem;">مشتبه به</span>'
+            : a.mark === 'cleared'
+            ? '<span class="badge badge-emerald" style="font-size:0.68rem;">مستبعد</span>'
+            : '';
+
+          btn.innerHTML = `
+            <div class="suspect-head">
+              <div class="avatar-circle" style="background:${a.color.bg};color:${a.color.fg};">${a.playerName.slice(0, 1)}</div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:800;font-size:0.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.playerName}</div>
+                <div class="muted" style="font-size:0.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.suspect.role}</div>
+              </div>
+              ${markBadge}
+            </div>
+            <div class="muted" style="font-size:0.78rem;line-height:1.45;">${a.suspect.alibi}</div>
+          `;
+          btn.addEventListener('click', () => openSuspectModal(idx));
+          grid.appendChild(btn);
+        });
+
+        updateTimerUI();
+      }
+
+      function openSuspectModal(idx) {
+        SoundFX.click();
+        state.activeSuspectIdx = idx;
+        const a = state.assignments[idx];
+        $('modalSuspectPlayer').textContent = `اللاعب: ${a.playerName}`;
+        $('modalSuspectRole').textContent = a.suspect.role;
+        $('modalSuspectRelation').textContent = a.suspect.relation;
+        $('modalSuspectMotive').textContent = a.suspect.motive;
+        $('modalSuspectAlibi').textContent = a.suspect.alibi;
+        $('modalSuspect').classList.add('open');
+      }
+
+      /* =====================================================================
+       * 14. INDIVIDUAL VOTING SCREEN (Each player chooses independently!)
+       * ===================================================================== */
+      function renderVotingScreen() {
+        const total = state.assignments.length;
+        const votedCount = Object.keys(state.votes).length;
+        const allVoted = votedCount >= total;
+        $('voteProgressBadge').textContent = `${votedCount} / ${total} صوّتوا`;
+        $('btnRevealTruth').disabled = !allVoted;
+        $('btnRevealTruth').textContent = allVoted ? 'ابدأ العد التنازلي وكشف المافيوسو' : `بانتظار تصويت الباقين (${votedCount}/${total})`;
+
+        // Voter chips — locked once voted so nobody can go back and change their vote!
+        const strip = $('voterStrip');
+        strip.innerHTML = '';
+        state.assignments.forEach((a, idx) => {
+          const hasVoted = state.votes[idx] !== undefined;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'voter-chip' + (!allVoted && idx === state.activeVoterIdx ? ' current' : '') + (hasVoted ? ' voted locked' : '');
+          chip.disabled = hasVoted;
+          chip.textContent = a.playerName + (hasVoted ? ' 🔒' : '');
+          if (!hasVoted) {
+            chip.addEventListener('click', () => {
+              SoundFX.click();
+              state.activeVoterIdx = idx;
+              state.pendingChoice = null;
+              renderVotingScreen();
+            });
+          }
+          strip.appendChild(chip);
+        });
+
+        // Hide active voting options completely once everyone has voted
+        if (allVoted) {
+          $('activeVoterCard').style.display = 'none';
+          $('votesDoneCard').style.display = 'block';
+          return;
+        }
+
+        $('activeVoterCard').style.display = 'block';
+        $('votesDoneCard').style.display = 'none';
+
+        // Ensure activeVoterIdx always points to an unvoted player
+        if (state.votes[state.activeVoterIdx] !== undefined) {
+          const nextIdx = state.assignments.findIndex((_, i) => state.votes[i] === undefined);
+          if (nextIdx !== -1) state.activeVoterIdx = nextIdx;
+        }
+
+        const voter = state.assignments[state.activeVoterIdx];
+        $('currentVoterName').textContent = `${voter.playerName} (${voter.suspect.role})`;
+
+        const list = $('voteOptionsList');
+        list.innerHTML = '';
+        state.assignments.forEach((target, tIdx) => {
+          if (tIdx === state.activeVoterIdx) return; // Can't vote for self
+          const isSelected = state.pendingChoice === tIdx;
+          const opt = document.createElement('button');
+          opt.type = 'button';
+          opt.className = 'vote-option' + (isSelected ? ' selected' : '');
+          opt.innerHTML = `
+            <div>
+              <div style="font-weight:800;font-size:0.95rem;">${target.playerName}</div>
+              <div class="muted" style="font-size:0.78rem;">${target.suspect.role}</div>
+            </div>
+            <span class="badge ${isSelected ? 'badge-crimson' : ''}">${isSelected ? 'مُختار ✓' : 'اتهام'}</span>
+          `;
+          opt.addEventListener('click', () => {
+            SoundFX.click();
+            state.pendingChoice = tIdx;
+            renderVotingScreen();
+          });
+          list.appendChild(opt);
+        });
+
+        const confirmBtn = $('btnConfirmIndividualVote');
+        confirmBtn.textContent = `تأكيد صوت ${voter.playerName} نهائياً`;
+        confirmBtn.disabled = state.pendingChoice === null;
+      }
+
+      /* =====================================================================
+       * 15. TRUTH REVEAL & SCORING
+       * ===================================================================== */
+      function showRevealScreen() {
+        stopTimer();
+        SoundFX.verdict();
+        const c = state.currentCase;
+        const culpritIdx = state.assignments.findIndex((a) => a.isMafioso);
+        const culprit = state.assignments[culpritIdx];
+
+        // Mark case as played in localStorage
+        if (!state.playedIds.includes(c.id)) {
+          state.playedIds.push(c.id);
+        }
+
+        // Count votes per suspect & individual accuracy
+        const tally = new Array(state.assignments.length).fill(0);
+        let correctCitizens = 0;
+        const totalCitizens = state.assignments.length - 1;
+
+        state.assignments.forEach((a, idx) => {
+          const targetIdx = state.votes[idx];
+          if (targetIdx !== undefined && tally[targetIdx] !== undefined) {
+            tally[targetIdx]++;
+          }
+          if (!a.isMafioso && targetIdx === culpritIdx) {
+            correctCitizens++;
+            state.scores[a.playerName] = (state.scores[a.playerName] || 0) + 1;
+          }
+        });
+
+        // If Mafioso fooled at least half of citizens, Mafioso wins +2 pts
+        const citizensMajorityWon = correctCitizens > totalCitizens / 2;
+        if (!citizensMajorityWon) {
+          state.scores[culprit.playerName] = (state.scores[culprit.playerName] || 0) + 2;
+        }
+        persistPrefs();
+
+        $('revealCulpritPlayer').textContent = culprit.playerName;
+        $('revealCulpritRole').textContent = `${culprit.suspect.role} — الدافع: ${culprit.suspect.motive}`;
+        $('verdictBadge').textContent = citizensMajorityWon ? 'فوز المحققين! 🏆' : 'انتصار المافيوسو! 🕶️';
+        $('revealVerdictSummary').textContent = citizensMajorityWon
+          ? `أحسنت يا فريق التحقيق! تمكن ${correctCitizens} من أصل ${totalCitizens} مواطنين من كشف المافيوسو بنجاح.`
+          : `المافيوسو (${culprit.playerName}) خدع الأغلبية! لم يكشفه سوى ${correctCitizens} من أصل ${totalCitizens} مواطنين فحصل على +2 نقطة.`;
+
+        // Explain how the 3 clues point to the Mafioso
+        const expEl = $('revealCluesExplanation');
+        expEl.innerHTML = '';
+        c.clues.forEach((clue, i) => {
+          const box = document.createElement('div');
+          box.className = 'clue-card';
+          box.innerHTML = `
+            <div style="font-size:0.84rem;font-weight:800;color:var(--amber);">${clue.title}</div>
+            <div style="font-size:0.86rem;color:var(--text-0);margin-top:3px;">${c.clueLinks[i] || clue.text}</div>
+          `;
+          expEl.appendChild(box);
+        });
+
+        // Individual Votes List
+        const votesEl = $('revealVotesList');
+        votesEl.innerHTML = '';
+        state.assignments.forEach((a, idx) => {
+          const tIdx = state.votes[idx];
+          const target = state.assignments[tIdx];
+          const isRight = !a.isMafioso && tIdx === culpritIdx;
+          const badgeHtml = a.isMafioso
+            ? '<span class="badge badge-crimson">المافيوسو 🔴</span>'
+            : isRight
+            ? '<span class="badge badge-emerald">صح! اختار المافيوسو (+1) ✓</span>'
+            : '<span class="badge">انخدع ✗</span>';
+
+          const detailText = a.isMafioso
+            ? `حاول تضليل الفريق وصوّت لـ <strong>${target ? target.playerName : '—'}</strong>`
+            : isRight
+            ? `صوّت لـ <strong>${target ? target.playerName : '—'}</strong> — اختيار صحيح!`
+            : `صوّت لـ <strong>${target ? target.playerName : '—'}</strong> (بريء)`;
+
+          const row = document.createElement('div');
+          row.className = 'vote-result-row' + (a.isMafioso ? ' mafioso-row' : isRight ? ' correct' : '');
+          row.innerHTML = `
+            <div style="font-size:0.86rem;">
+              <strong>${a.playerName}</strong> <span class="muted">${detailText}</span>
+            </div>
+            ${badgeHtml}
+          `;
+          votesEl.appendChild(row);
+        });
+
+        // Vote Tally Bar Chart
+        const tallyEl = $('revealVoteTally');
+        tallyEl.innerHTML = '';
+        const totalVotes = state.assignments.length;
+        state.assignments
+          .map((a, idx) => ({ a, count: tally[idx], idx }))
+          .sort((x, y) => y.count - x.count)
+          .forEach(({ a, count }) => {
+            const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+            const row = document.createElement('div');
+            row.innerHTML = `
+              <div class="flex-between" style="font-size:0.84rem;">
+                <span><strong>${a.playerName}</strong> (${a.suspect.role}) ${a.isMafioso ? '🔴' : ''}</span>
+                <span class="muted">${count} صوت (${pct}%)</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+            `;
+            tallyEl.appendChild(row);
+          });
+
+        renderHome();
+        showScreen('screenReveal');
+      }
+
+      /* =====================================================================
+       * 16. LEADERBOARD MODAL
+       * ===================================================================== */
+      function renderLeaderboardModal() {
+        const body = $('leaderboardBody');
+        const entries = Object.entries(state.scores).sort((a, b) => b[1] - a[1]);
+        if (entries.length === 0) {
+          body.innerHTML = '<p class="muted" style="text-align:center;">لا توجد نقاط مسجلة بعد. العبوا أول قضية لبدء المنافسة!</p>';
+        } else {
+          body.innerHTML = entries.map(([name, pts], i) => `
+            <div class="flex-between" style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+              <span><strong>#${i + 1} ${name}</strong></span>
+              <span class="badge badge-amber">${pts} نقطة</span>
+            </div>
+          `).join('');
+        }
+        $('modalLeaderboard').classList.add('open');
+      }
+
+      /* =====================================================================
+       * 17. EVENT LISTENERS
+       * ===================================================================== */
+      function pickRandomUnplayedCase() {
+        const unplayed = HANDCRAFTED_CASES.filter((c) => !state.playedIds.includes(c.id));
+        if (unplayed.length > 0) {
+          return unplayed[Math.floor(Math.random() * unplayed.length)];
+        }
+        showToast('أنهيتم كل القضايا الـ 12! تم توليد قضية جديدة تلقائياً.');
+        return generateProceduralCase(state.playerCount);
+      }
+
+      $('btnHomeBrand').addEventListener('click', () => {
+        SoundFX.click();
+        stopTimer();
+        renderHome();
+        showScreen('screenHome');
+      });
+
+      $('modePassBtn').addEventListener('click', () => {
+        SoundFX.click();
+        state.mode = 'pass';
+        persistPrefs();
+        renderHome();
+      });
+      $('modeQrBtn').addEventListener('click', () => {
+        SoundFX.click();
+        state.mode = 'qr';
+        persistPrefs();
+        renderHome();
+      });
+
+      $('btnRandomUnplayed').addEventListener('click', () => {
+        SoundFX.click();
+        startCaseSession(pickRandomUnplayedCase());
+      });
+
+      $('btnGenerateInfinite').addEventListener('click', () => {
+        SoundFX.click();
+        startCaseSession(generateProceduralCase(state.playerCount));
+      });
+
+      $('btnOpenLibrary').addEventListener('click', () => {
+        SoundFX.click();
+        renderLibrary();
+        showScreen('screenLibrary');
+      });
+
+      $('btnLibBack').addEventListener('click', () => {
+        SoundFX.click();
+        showScreen('screenHome');
+      });
+
+      $('libraryFilterTabs').addEventListener('click', (e) => {
+        const tab = e.target.closest('.filter-tab');
+        if (!tab) return;
+        SoundFX.click();
+        state.libraryFilter = tab.dataset.filter;
+        renderLibrary();
+      });
+
+      $('btnResetHistory').addEventListener('click', () => {
+        SoundFX.click();
+        state.playedIds = [];
+        persistPrefs();
+        renderHome();
+        renderLibrary();
+        showToast('تم تصفير سجل القضايا الملعوبة.');
+      });
+
+      // Role Distribution Listeners
+      $('btnCancelGame').addEventListener('click', () => {
+        SoundFX.click();
+        stopTimer();
+        showScreen('screenHome');
+      });
+
+      const holdBtn = $('holdRevealBtn');
+      holdBtn.addEventListener('pointerdown', startHold);
+      holdBtn.addEventListener('pointerup', cancelHold);
+      holdBtn.addEventListener('pointerleave', cancelHold);
+      holdBtn.addEventListener('pointercancel', cancelHold);
+      holdBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      $('btnNextPassPlayer').addEventListener('click', () => {
+        SoundFX.click();
+        if (state.passIndex < state.assignments.length - 1) {
+          state.passIndex++;
+          renderPassPlayer();
+        } else {
+          enterInvestigationRoom();
+        }
+      });
+
+      $('btnStartFromQr').addEventListener('click', () => {
+        SoundFX.click();
+        enterInvestigationRoom();
+      });
+
+      $('btnCloseQrModal').addEventListener('click', () => $('modalQr').classList.remove('open'));
+      $('btnMarkQrScanned').addEventListener('click', () => {
+        SoundFX.click();
+        if (state.activeQrIdx !== null && state.assignments[state.activeQrIdx]) {
+          state.assignments[state.activeQrIdx].scanned = true;
+        }
+        $('modalQr').classList.remove('open');
+        renderQrGrid();
+      });
+
+      // Investigation Listeners
+      $('btnTimerMinus').addEventListener('click', () => {
+        SoundFX.click();
+        if (state.timerMinutes > 2) {
+          state.timerMinutes--;
+          if (!state.timerRunning) state.timerSecondsLeft = state.timerMinutes * 60;
+          updateTimerUI();
+        }
+      });
+      $('btnTimerPlus').addEventListener('click', () => {
+        SoundFX.click();
+        if (state.timerMinutes < 10) {
+          state.timerMinutes++;
+          if (!state.timerRunning) state.timerSecondsLeft = state.timerMinutes * 60;
+          updateTimerUI();
+        }
+      });
+      $('btnTimerToggle').addEventListener('click', toggleTimer);
+      $('btnTimerReset').addEventListener('click', () => {
+        SoundFX.click();
+        stopTimer();
+        state.timerSecondsLeft = state.timerMinutes * 60;
+        updateTimerUI();
+      });
+
+      $('btnNextClue').addEventListener('click', () => {
+        if (state.revealedClues < 3) {
+          SoundFX.clue();
+          state.revealedClues++;
+          renderInvestigationRoom();
+          showToast(`تم كشف الدليل رقم ${state.revealedClues}!`);
+        }
+      });
+
+      $('btnCloseSuspectModal').addEventListener('click', () => $('modalSuspect').classList.remove('open'));
+      $('btnMarkSuspectRed').addEventListener('click', () => {
+        SoundFX.click();
+        const a = state.assignments[state.activeSuspectIdx];
+        if (a) a.mark = a.mark === 'suspect' ? null : 'suspect';
+        $('modalSuspect').classList.remove('open');
+        renderInvestigationRoom();
+      });
+      $('btnMarkSuspectGreen').addEventListener('click', () => {
+        SoundFX.click();
+        const a = state.assignments[state.activeSuspectIdx];
+        if (a) a.mark = a.mark === 'cleared' ? null : 'cleared';
+        $('modalSuspect').classList.remove('open');
+        renderInvestigationRoom();
+      });
+
+      $('btnBackToRoles').addEventListener('click', () => {
+        SoundFX.click();
+        renderRoleDistributionScreen();
+        showScreen('screenRoles');
+      });
+
+      $('btnGoToVote').addEventListener('click', () => {
+        SoundFX.click();
+        stopTimer();
+        const firstUnvoted = state.assignments.findIndex((_, i) => state.votes[i] === undefined);
+        state.activeVoterIdx = firstUnvoted !== -1 ? firstUnvoted : 0;
+        state.pendingChoice = null;
+        renderVotingScreen();
+        showScreen('screenVoting');
+      });
+
+      // Voting Listeners
+      $('btnConfirmIndividualVote').addEventListener('click', () => {
+        if (state.pendingChoice === null) return;
+        if (state.votes[state.activeVoterIdx] !== undefined) return; // Locked!
+        SoundFX.voteLock();
+        const voterName = state.assignments[state.activeVoterIdx].playerName;
+        state.votes[state.activeVoterIdx] = state.pendingChoice;
+        state.pendingChoice = null;
+        showToast(`تم قفل صوت ${voterName} نهائياً 🔒`);
+
+        // Automatically advance to next player who hasn't voted yet
+        const nextUnvoted = state.assignments.findIndex((_, idx) => state.votes[idx] === undefined);
+        if (nextUnvoted !== -1) {
+          state.activeVoterIdx = nextUnvoted;
+        }
+        renderVotingScreen();
+      });
+
+      $('btnVoteBackToInv').addEventListener('click', () => {
+        SoundFX.click();
+        showScreen('screenInvestigation');
+      });
+
+      let countdownTimer = null;
+      function startDramaticRevealCountdown() {
+        if (countdownTimer) return;
+        const overlay = $('countdownOverlay');
+        const numEl = $('countdownNum');
+        const capEl = $('countdownCaption');
+        let step = 3;
+
+        function renderStep(n) {
+          numEl.textContent = String(n);
+          numEl.style.animation = 'none';
+          void numEl.offsetWidth;
+          numEl.style.animation = 'countPop 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
+          capEl.textContent = n === 3 ? 'الكل صوّت... استعدوا للحقيقة!' : n === 2 ? 'لحظات وتنكشف الهوية...' : 'المافيوسو الحقيقي هو...';
+          SoundFX.countdownTick(n);
+        }
+
+        overlay.classList.add('open');
+        renderStep(step);
+        countdownTimer = setInterval(() => {
+          step--;
+          if (step > 0) {
+            renderStep(step);
+          } else {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            overlay.classList.remove('open');
+            showRevealScreen();
+          }
+        }, 950);
+      }
+
+      $('btnRevealTruth').addEventListener('click', startDramaticRevealCountdown);
+
+      // Reveal Listeners
+      $('btnPlayNextCase').addEventListener('click', () => {
+        SoundFX.click();
+        startCaseSession(pickRandomUnplayedCase());
+      });
+      $('btnBackHomeFromReveal').addEventListener('click', () => {
+        SoundFX.click();
+        renderHome();
+        showScreen('screenHome');
+      });
+
+      // Topbar Utility Modals
+      $('btnHowToPlay').addEventListener('click', () => {
+        SoundFX.click();
+        $('modalHelp').classList.add('open');
+      });
+      $('btnCloseHelp').addEventListener('click', () => $('modalHelp').classList.remove('open'));
+
+      $('btnLeaderboard').addEventListener('click', () => {
+        SoundFX.click();
+        renderLeaderboardModal();
+      });
+      $('btnCloseLeaderboard').addEventListener('click', () => $('modalLeaderboard').classList.remove('open'));
+      $('btnResetScores').addEventListener('click', () => {
+        SoundFX.click();
+        state.scores = {};
+        persistPrefs();
+        renderLeaderboardModal();
+        showToast('تم تصفير لوحة النقاط.');
+      });
+
+      $('btnSoundToggle').addEventListener('click', () => {
+        const next = !SoundFX.isEnabled();
+        SoundFX.setEnabled(next);
+        $('iconSoundOn').style.display = next ? 'block' : 'none';
+        $('iconSoundOff').style.display = next ? 'none' : 'block';
+        if (next) SoundFX.click();
+      });
+
+      // Close modals on backdrop click
+      ['modalQr', 'modalSuspect', 'modalHelp', 'modalLeaderboard'].forEach((id) => {
+        $(id).addEventListener('click', (e) => {
+          if (e.target.id === id) $(id).classList.remove('open');
+        });
+      });
+
+      // Init
+      renderHome();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
+
