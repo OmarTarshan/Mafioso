@@ -1,6 +1,6 @@
 {
   "name": "mafioso-apk",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Mafioso \u2014 Arabic Social Deduction Party Game",
   "private": true,
   "dependencies": {
