@@ -1,0 +1,6 @@
+{
+  "appId": "com.omartarshan.mafioso",
+  "appName": "Mafioso",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
