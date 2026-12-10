@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "versionName (مثال: 2.0.0)"
+        description: "versionName (مثال: 3.0.0)"
         required: true
-        default: "2.0.0"
+        default: "3.0.0"
       version_code:
         description: "versionCode (رقم صحيح أكبر من النسخة السابقة)"
         required: true
-        default: "2"
+        default: "3"
   push:
     branches: [ main, master ]
     tags:
@@ -52,8 +52,8 @@ jobs:
         run: |
           VN="${{ github.event.inputs.version }}"
           VC="${{ github.event.inputs.version_code }}"
-          if [ -z "$VN" ]; then VN="2.0.0"; fi
-          if [ -z "$VC" ]; then VC="2"; fi
+          if [ -z "$VN" ]; then VN="3.0.0"; fi
+          if [ -z "$VC" ]; then VC="3"; fi
           sed -i -E "s/versionCode [0-9]+/versionCode ${VC}/" android/app/build.gradle
           sed -i -E "s/versionName \"[^\"]*\"/versionName \"${VN}\"/" android/app/build.gradle
           echo "VN=${VN}" >> "$GITHUB_ENV"
@@ -64,13 +64,13 @@ jobs:
           sudo apt-get update && sudo apt-get install -y librsvg2-bin
           cat <<'SVG' > mafioso-icon.svg
           <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-            <rect width="512" height="512" rx="112" fill="#0a0c10"/>
-            <rect x="28" y="28" width="456" height="456" rx="96" fill="#1b1018" stroke="#e11d48" stroke-width="14"/>
-            <path d="M115 268C162 232 350 232 397 268C374 300 138 300 115 268Z" fill="#f59e0b"/>
-            <path d="M168 256L200 138C215 120 297 120 312 138L344 256H168Z" fill="#f8fafc"/>
-            <rect x="184" y="216" width="144" height="32" rx="16" fill="#e11d48"/>
-            <circle cx="256" cy="360" r="54" stroke="#fb7185" stroke-width="22" fill="#0f131b"/>
-            <path d="M297 401L350 454" stroke="#fb7185" stroke-width="26" stroke-linecap="round"/>
+            <rect width="512" height="512" rx="112" fill="#12100E"/>
+            <rect x="28" y="28" width="456" height="456" rx="96" fill="#201616" stroke="#D93848" stroke-width="14"/>
+            <path d="M115 268C162 232 350 232 397 268C374 300 138 300 115 268Z" fill="#E09F3E"/>
+            <path d="M168 256L200 138C215 120 297 120 312 138L344 256H168Z" fill="#F5EFE6"/>
+            <rect x="184" y="216" width="144" height="32" rx="16" fill="#D93848"/>
+            <circle cx="256" cy="360" r="54" stroke="#F5EFE6" stroke-width="22" fill="#12100E"/>
+            <path d="M297 401L350 454" stroke="#D93848" stroke-width="26" stroke-linecap="round"/>
           </svg>
           SVG
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
@@ -88,7 +88,7 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -e
@@ -132,7 +132,10 @@ jobs:
           name: Mafioso v${{ env.VN }}
           body: |
             ## مافيوسو v${{ env.VN }}
-            تحديث شامل: 12 قضية محبوكة بالكامل، جولات إقصاء متتالية، أكواد QR نظيفة بدون حرق، وتوليد قضايا بالذكاء الاصطناعي عبر الإنترنت.
+            - 15 قضية مصرية جديدة بالكامل بأدلة متداخلة (مفيش دليل واحد يكشف المافيوسو لوحده)
+            - كشف السيناريو الكامل "إيه اللي حصل بالظبط" في التقرير النهائي فقط
+            - إصلاح زرار الرجوع في الأندرويد (مع تأكيد الخروج)
+            - تصميم جديد (ملف تحقيق دافي) وأنيميشن سلس 60fps بدون لاج على الموبايل
           files: Mafioso.apk
           fail_on_unmatched_files: true
           draft: false
