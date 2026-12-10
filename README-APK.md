@@ -1,10 +1,7 @@
-# بناء ملف APK للعبة "مافيوسو" بدون تنزيل Android Studio (0 ميجابايت على جهازك!)
+# تحديث لعبة مافيوسو إلى الإصدار 2.0 وبناء APK
 
-تم تجهيز ملف **GitHub Actions** أوتوماتيكي داخل `.github/workflows/build-apk.yml` لبناء التطبيق سحابياً مجاناً.
-
-## الخطوات في دقيقتين (من المتصفح فقط):
-1. فك ضغط الملف `mafioso-capacitor-apk.zip`.
-2. افتح حسابك على GitHub وأنشئ مستودع (Repository) جديد (مثلاً باسم `mafioso-game`).
-3. ارفع كل الملفات الموجودة داخل مجلد `mafioso-capacitor-apk` (تأكد من رفع مجلد `.github` المخفي أيضاً، أو ارفعهم بـ Git).
-4. افتح تبويب **Actions** داخل المستودع، ستجد عملية باسم **Build Mafioso APK** تعمل تلقائياً (أو اضغط **Run workflow**).
-5. بعد دقيقتين تقريباً، افتح العملية بعد اكتمالها بالعلامة الخضراء ✓، وانزل لقسم **Artifacts** واضغط على **Mafioso-APK** لتحميل ملف `app-debug.apk` الجاهز للتثبيت مباشرة على موبايلك!
+## الملفات التي تحتاج تحديثها على GitHub:
+1. استبدل محتوى `www/index.html` بالملف الجديد.
+2. استبدل محتوى `www/next.html` و `www/sw.js` و `www/manifest.json`.
+3. استبدل `.github/workflows/build-apk.yml` بالملف المحدّث.
+4. افتح تبويب **Actions** ← **Release Mafioso APK** ← **Run workflow** واكتب `2.0.0` و `2` لتحصل على `Mafioso.apk` جاهز في **Releases** و **Artifacts**.
