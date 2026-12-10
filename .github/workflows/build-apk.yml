@@ -6,11 +6,11 @@ on:
       version:
         description: "versionName (مثال: 3.0.0)"
         required: true
-        default: "3.0.0"
+        default: "3.0.1"
       version_code:
         description: "versionCode (رقم صحيح أكبر من النسخة السابقة)"
         required: true
-        default: "3"
+        default: "4"
   push:
     branches: [ main, master ]
     tags:
@@ -52,8 +52,8 @@ jobs:
         run: |
           VN="${{ github.event.inputs.version }}"
           VC="${{ github.event.inputs.version_code }}"
-          if [ -z "$VN" ]; then VN="3.0.0"; fi
-          if [ -z "$VC" ]; then VC="3"; fi
+          if [ -z "$VN" ]; then VN="3.0.1"; fi
+          if [ -z "$VC" ]; then VC="4"; fi
           sed -i -E "s/versionCode [0-9]+/versionCode ${VC}/" android/app/build.gradle
           sed -i -E "s/versionName \"[^\"]*\"/versionName \"${VN}\"/" android/app/build.gradle
           echo "VN=${VN}" >> "$GITHUB_ENV"
