@@ -1,0 +1,2898 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>مافيوسو — لعبة التحقيق والاستنتاج الجماعي</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #07080c;
+      --panel: #0e121a;
+      --panel-2: #151b27;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --ink: #f7f8fb;
+      --muted: #93a0b4;
+      --crimson: #e11d48;
+      --crimson-2: #fb7185;
+      --crimson-dim: rgba(225, 29, 72, 0.15);
+      --amber: #f5a524;
+      --amber-dim: rgba(245, 165, 36, 0.15);
+      --emerald: #12b981;
+      --emerald-dim: rgba(18, 185, 129, 0.15);
+      --sky: #38bdf8;
+      --r-sm: 12px;
+      --r-md: 18px;
+      --r-lg: 24px;
+      --font: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 14% 6%, rgba(225, 29, 72, 0.15), transparent 40%),
+        radial-gradient(circle at 86% 14%, rgba(245, 165, 36, 0.08), transparent 36%),
+        radial-gradient(circle at 50% 100%, rgba(30, 41, 59, 0.45), transparent 58%);
+      background-attachment: fixed;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(14, 18, 26, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .brand-name { font-size: 1.15rem; font-weight: 900; display: block; line-height: 1.15; }
+    .brand-sub { font-size: 0.72rem; color: var(--crimson-2); font-weight: 700; display: block; }
+
+    .top-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    .icon-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+    .icon-btn.off { opacity: 0.45; }
+
+    /* Screens */
+    .screen { display: none; flex-direction: column; gap: 14px; animation: fadeIn 0.28s ease; }
+    .screen.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* Cards */
+    .card {
+      background: linear-gradient(180deg, rgba(21, 27, 39, 0.94), rgba(14, 18, 26, 0.96));
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+    .card.crimson {
+      border-color: rgba(225, 29, 72, 0.36);
+      background: linear-gradient(160deg, rgba(52, 13, 25, 0.85), rgba(14, 18, 26, 0.97));
+    }
+    .card.amber {
+      border-color: rgba(245, 165, 36, 0.34);
+      background: linear-gradient(160deg, rgba(46, 32, 12, 0.72), rgba(14, 18, 26, 0.97));
+    }
+    .card.emerald {
+      border-color: rgba(18, 185, 129, 0.36);
+      background: linear-gradient(160deg, rgba(11, 42, 32, 0.76), rgba(14, 18, 26, 0.97));
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .tiny { font-size: 0.78rem; color: var(--muted); }
+    .kicker { font-size: 0.76rem; font-weight: 800; color: var(--amber); letter-spacing: 0.3px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .stack-md { display: flex; flex-direction: column; gap: 12px; }
+    .divider { height: 1px; background: var(--line); margin: 12px 0; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 24px 18px 20px; }
+    .hero-emblem {
+      width: 78px; height: 78px; margin: 0 auto 12px; border-radius: 22px;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.24), rgba(245, 165, 36, 0.14));
+      border: 1px solid rgba(225, 29, 72, 0.42);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 30px rgba(225, 29, 72, 0.22);
+    }
+    .hero h1 { font-size: 2rem; font-weight: 900; margin-bottom: 4px; }
+    .hero .tagline { color: var(--amber); font-weight: 800; font-size: 0.9rem; margin-bottom: 8px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+    .stat { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); border-radius: 13px; padding: 10px 6px; }
+    .stat b { display: block; font-size: 1.15rem; font-weight: 900; }
+    .stat span { font-size: 0.72rem; color: var(--muted); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.crimson { background: var(--crimson-dim); border-color: rgba(225, 29, 72, 0.45); color: #fda4af; }
+    .badge.amber { background: var(--amber-dim); border-color: rgba(245, 165, 36, 0.45); color: #fcd34d; }
+    .badge.emerald { background: var(--emerald-dim); border-color: rgba(18, 185, 129, 0.45); color: #6ee7b7; }
+    .badge.sky { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+
+    /* Buttons */
+    .btn {
+      width: 100%; padding: 13px 16px; border-radius: 14px; border: 1px solid transparent;
+      font-family: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: 0.18s ease; color: #fff;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: linear-gradient(135deg, #e11d48, #be123c); box-shadow: 0 8px 22px rgba(225, 29, 72, 0.34); }
+    .btn.amber { background: linear-gradient(135deg, #f5a524, #d97706); color: #111827; }
+    .btn.secondary { background: var(--panel-2); border-color: var(--line-strong); color: var(--ink); }
+    .btn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
+    .btn.ghost:hover { color: var(--ink); border-color: var(--line-strong); }
+    .btn.sm { width: auto; padding: 8px 13px; font-size: 0.82rem; border-radius: 11px; }
+    .btn-row { display: flex; gap: 10px; }
+    .btn-row > .btn { flex: 1; }
+
+    /* Setup Controls */
+    .count-pills { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 10px 0 14px; }
+    .pill {
+      height: 42px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--muted); font-family: inherit;
+      font-size: 0.98rem; font-weight: 800; cursor: pointer; transition: 0.18s ease;
+    }
+    .pill.on { background: var(--crimson); border-color: var(--crimson-2); color: #fff; }
+
+    .players-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    @media (max-width: 390px) { .players-grid { grid-template-columns: 1fr; } }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-num {
+      position: absolute; right: 10px; width: 24px; height: 24px; border-radius: 8px;
+      background: var(--crimson-dim); color: #fda4af; font-size: 0.78rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; pointer-events: none;
+    }
+    .text-input {
+      width: 100%; padding: 11px 42px 11px 12px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+      font-family: inherit; font-size: 0.9rem; outline: none;
+    }
+    .text-input:focus { border-color: var(--crimson-2); }
+
+    .mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .mode-card {
+      border: 1px solid var(--line); background: var(--bg); border-radius: 15px;
+      padding: 13px 12px; text-align: right; cursor: pointer; color: inherit; font-family: inherit;
+      display: flex; flex-direction: column; gap: 5px; transition: 0.18s ease;
+    }
+    .mode-card.on { border-color: var(--amber); background: rgba(245, 165, 36, 0.12); }
+
+    /* Round Progress Segments */
+    .segbar { display: flex; gap: 6px; }
+    .segbar i { flex: 1; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+    .segbar i.done { background: rgba(225, 29, 72, 0.45); }
+    .segbar i.on { background: var(--crimson); box-shadow: 0 0 10px rgba(225, 29, 72, 0.55); }
+
+    /* Hold Reveal Button */
+    .hold-zone {
+      position: relative; width: 156px; height: 156px; margin: 16px auto; border-radius: 50%;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.22), rgba(14, 18, 26, 0.96));
+      border: 2px solid rgba(225, 29, 72, 0.48);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; color: var(--ink);
+    }
+    .hold-zone.holding { transform: scale(0.95); box-shadow: 0 0 36px rgba(225, 29, 72, 0.5); }
+    .hold-ring { position: absolute; inset: -6px; width: 168px; height: 168px; transform: rotate(-90deg); pointer-events: none; }
+    .hold-ring circle { fill: none; stroke-width: 5; }
+    .hold-ring .track { stroke: rgba(255, 255, 255, 0.08); }
+    .hold-ring .progress { stroke: var(--crimson-2); stroke-linecap: round; stroke-dasharray: 490; stroke-dashoffset: 490; }
+
+    /* QR Grid */
+    .qr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 10px; }
+    .qr-btn {
+      padding: 13px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg);
+      color: var(--ink); font-family: inherit; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .qr-btn.scanned { border-color: rgba(18, 185, 129, 0.5); background: rgba(18, 185, 129, 0.09); }
+    .qr-box {
+      background: #fff; padding: 14px; border-radius: 16px; width: 236px; height: 236px;
+      margin: 14px auto; display: flex; align-items: center; justify-content: center;
+    }
+    .qr-box svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+
+    /* Investigation & Suspects */
+    .timer-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line);
+    }
+    .timer-bar.urgent { border-color: var(--crimson); background: rgba(225, 29, 72, 0.14); }
+    .timer-digits { font-size: 1.55rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+    .clue-card {
+      border: 1px solid rgba(245, 165, 36, 0.35);
+      background: linear-gradient(155deg, rgba(42, 30, 12, 0.65), rgba(14, 18, 26, 0.96));
+      border-radius: 15px; padding: 14px;
+    }
+    .clue-locked {
+      border: 1px dashed var(--line-strong); border-radius: 15px; padding: 12px 14px;
+      color: var(--muted); font-size: 0.84rem; display: flex; justify-content: space-between;
+    }
+
+    .suspects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    @media (max-width: 410px) { .suspects-grid { grid-template-columns: 1fr; } }
+    .suspect-card {
+      border: 1px solid var(--line); background: var(--bg); border-radius: 15px; padding: 12px;
+      cursor: pointer; text-align: right; color: inherit; font-family: inherit;
+      display: flex; flex-direction: column; gap: 6px; transition: 0.18s ease;
+    }
+    .suspect-card:hover { border-color: var(--line-strong); background: var(--panel-2); }
+    .suspect-card.marked-sus { border-color: var(--crimson); background: rgba(225, 29, 72, 0.1); }
+    .suspect-card.marked-clr { border-color: rgba(18, 185, 129, 0.4); opacity: 0.72; }
+    .suspect-card.eliminated { opacity: 0.45; border-style: dashed; border-color: rgba(255, 255, 255, 0.12); }
+
+    .avatar {
+      width: 34px; height: 34px; border-radius: 10px; font-weight: 900; font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Voting */
+    .voter-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .voter-chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--muted); font-size: 0.8rem; font-weight: 800; font-family: inherit;
+    }
+    .voter-chip.current { border-color: var(--amber); background: var(--amber-dim); color: var(--amber); }
+    .voter-chip.voted { border-color: rgba(18, 185, 129, 0.5); background: var(--emerald-dim); color: #6ee7b7; }
+    .voter-chip.out { opacity: 0.4; text-decoration: line-through; }
+
+    .vote-option {
+      width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--ink); font-family: inherit; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: right;
+    }
+    .vote-option.selected { border-color: var(--crimson); background: rgba(225, 29, 72, 0.18); }
+
+    /* Countdown Overlay */
+    .countdown-overlay {
+      position: fixed; inset: 0; z-index: 90; display: none;
+      align-items: center; justify-content: center; flex-direction: column; gap: 18px;
+      background: radial-gradient(circle at center, rgba(45, 10, 22, 0.95), rgba(6, 8, 12, 0.98));
+      backdrop-filter: blur(10px); text-align: center; padding: 24px;
+    }
+    .countdown-overlay.open { display: flex; }
+    .countdown-ring {
+      width: 164px; height: 164px; border-radius: 50%;
+      border: 3px solid rgba(225, 29, 72, 0.5);
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.25), rgba(14, 18, 26, 0.94));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 56px rgba(225, 29, 72, 0.45);
+    }
+    .countdown-num { font-size: 4.5rem; font-weight: 900; color: #fff; }
+
+    /* Truth Ring */
+    .truth-ring {
+      width: 180px; height: 180px; margin: 14px auto; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 16px;
+    }
+    .truth-ring.guilty {
+      border: 3px solid var(--crimson);
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.26), rgba(10, 12, 18, 0.96));
+      box-shadow: 0 0 48px rgba(225, 29, 72, 0.35);
+    }
+    .truth-ring.innocent {
+      border: 3px solid var(--emerald);
+      background: radial-gradient(circle, rgba(18, 185, 129, 0.24), rgba(10, 12, 18, 0.96));
+      box-shadow: 0 0 44px rgba(18, 185, 129, 0.28);
+    }
+
+    /* Case Library */
+    .case-item {
+      width: 100%; text-align: right; color: inherit; font-family: inherit; cursor: pointer;
+      border: 1px solid var(--line); background: var(--panel); border-radius: 16px; padding: 14px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .case-item:hover { border-color: var(--line-strong); background: var(--panel-2); }
+    .case-item.played { opacity: 0.72; border-style: dashed; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 70; display: none;
+      align-items: center; justify-content: center; padding: 16px;
+      background: rgba(4, 6, 10, 0.84); backdrop-filter: blur(6px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--line-strong);
+      border-radius: var(--r-lg); padding: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(18px);
+      background: #1e293b; border: 1px solid var(--amber); color: var(--ink);
+      padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: 0.22s ease; z-index: 95;
+      max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Footer */
+    .dev-footer {
+      margin-top: auto; padding: 14px 16px; border-radius: var(--r-md);
+      background: rgba(14, 18, 26, 0.8); border: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    }
+    .dev-credit { font-size: 0.82rem; font-weight: 700; color: var(--muted); direction: ltr; }
+    .dev-credit span { color: var(--amber); font-weight: 800; }
+    .dev-link-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+      border: 1px solid rgba(245, 165, 36, 0.35); background: rgba(245, 165, 36, 0.1);
+      color: #fcd34d; font-size: 0.78rem; font-weight: 700; text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="brand" id="btnBrand" type="button" title="الرئيسية">
+        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect width="48" height="48" rx="13" fill="#1b1018" stroke="#e11d48" stroke-width="1.5"/>
+          <path d="M11 25C15 22 33 22 37 25C35 28 13 28 11 25Z" fill="#f5a524"/>
+          <path d="M16 24L19 13C20.5 11.5 27.5 11.5 29 13L32 24H16Z" fill="#f8fafc"/>
+          <rect x="17.5" y="20.5" width="13" height="3" rx="1.5" fill="#e11d48"/>
+          <circle cx="31" cy="34" r="5" stroke="#fb7185" stroke-width="2.2" fill="#0f131b"/>
+          <path d="M35 38L39 42" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <span class="brand-name">مافيوسو</span>
+          <span class="brand-sub">لا تثق بأحد</span>
+        </div>
+      </button>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnAiSettings" type="button" title="إعدادات الذكاء الاصطناعي">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnLeaderboard" type="button" title="لوحة النقاط">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSound" type="button" title="الصوت">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+        <button class="icon-btn" id="btnHelp" type="button" title="طريقة اللعب">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: SETUP -->
+    <main id="screenHome" class="screen active">
+      <section class="card hero crimson">
+        <div class="hero-emblem">
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M8 24C14 20 34 20 40 24C37 28 11 28 8 24Z" fill="#f5a524"/>
+            <path d="M14 23L18 10C20 8 28 8 30 10L34 23H14Z" fill="#f8fafc"/>
+            <rect x="16" y="19" width="16" height="3.5" rx="1.75" fill="#e11d48"/>
+            <circle cx="24" cy="34" r="6" stroke="#fb7185" stroke-width="2.4"/>
+            <path d="M28.5 38.5L34 44" stroke="#fb7185" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1>مافيوسو</h1>
+        <div class="tagline">تحقيق جماعي · جولات إقصاء متتالية</div>
+        <p class="muted">جريمة وقعت وكل اللاعبين مشتبه فيهم. في كل جولة يُكشف دليل جديد ويُستبعد من يحصل على أكثر الأصوات حتى ينكشف المافيوسو أو يفلت!</p>
+        <div class="stats">
+          <div class="stat"><b id="statPlayed">0</b><span>قضية ملعوبة</span></div>
+          <div class="stat"><b id="statTotalCases">12</b><span>قضية جاهزة</span></div>
+          <div class="stat"><b>3 جولات</b><span>إقصاء تدريجي</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="flex-between">
+          <span class="kicker">1. عدد وأسماء اللاعبين</span>
+          <span class="badge crimson" id="playerCountBadge">4 لاعبين</span>
+        </div>
+        <p class="tiny" style="margin-top:4px;">اختر من 3 إلى 8 لاعبين — أي خانة فارغة تأخذ اسماً افتراضياً.</p>
+        <div class="count-pills" id="countPills"></div>
+        <div class="players-grid" id="playersInputs"></div>
+      </section>
+
+      <section class="card">
+        <span class="kicker">2. طريقة توزيع الأدوار السرية</span>
+        <div class="mode-cards">
+          <button type="button" class="mode-card on" id="modePassBtn">
+            <strong>تمرير الموبايل</strong>
+            <span class="tiny">اضغط مطوّلاً لكشف دورك ثم أخفِه قبل التمرير.</span>
+          </button>
+          <button type="button" class="mode-card" id="modeQrBtn">
+            <strong>كود QR سري</strong>
+            <span class="tiny">كل لاعب يمسح كوده بكاميرا موبايله أوفلاين.</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="stack-sm">
+        <button type="button" class="btn primary" id="btnStartRandom">ابدأ قضية عشوائية جديدة</button>
+        <div class="btn-row">
+          <button type="button" class="btn amber" id="btnAiCase">توليد قضية بالذكاء الاصطناعي (بالنت)</button>
+          <button type="button" class="btn secondary" id="btnOpenLibrary">مكتبة القضايا</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: LIBRARY -->
+    <section id="screenLibrary" class="screen">
+      <div class="flex-between">
+        <div>
+          <h2 style="font-size:1.25rem;font-weight:900;">مكتبة القضايا</h2>
+          <p class="tiny">كل القضايا مكتوبة بعناية بحيث يكون كل مشتبه فيه حاضراً وله دافع.</p>
+        </div>
+        <button type="button" class="btn ghost sm" id="btnLibBack">رجوع</button>
+      </div>
+      <div class="flex-between">
+        <span class="badge amber" id="libCountBadge">12 قضية</span>
+        <button type="button" class="btn ghost sm" id="btnResetHistory">تصفير سجل اللعب</button>
+      </div>
+      <div class="stack-sm" id="casesList"></div>
+    </section>
+
+    <!-- SCREEN 3: SECRET ROLE DISTRIBUTION -->
+    <section id="screenRoles" class="screen">
+      <div class="card amber">
+        <div class="flex-between">
+          <span class="badge amber" id="roleCaseCat">قضية</span>
+          <button type="button" class="btn ghost sm" id="btnCancelGame">إنهاء</button>
+        </div>
+        <h2 id="roleCaseTitle" style="font-size:1.25rem;font-weight:900;margin-top:8px;"></h2>
+        <p id="roleCaseMeta" class="tiny" style="margin-top:4px;color:var(--ink);"></p>
+      </div>
+
+      <!-- Pass & Play -->
+      <div id="passPanel" class="card" style="text-align:center;">
+        <div class="flex-between">
+          <span class="kicker">توزيع الأدوار — تمرير الموبايل</span>
+          <span class="badge sky" id="passProgress">1 / 4</span>
+        </div>
+
+        <div id="passLocked">
+          <p class="muted" style="margin-top:10px;">مرّر الموبايل الآن إلى:</p>
+          <h2 id="passPlayerName" style="font-size:1.85rem;font-weight:900;color:var(--amber);margin:4px 0;"></h2>
+          <p class="tiny">تأكد أن لا أحد ينظر للشاشة، ثم اضغط مطوّلاً لكشف بطاقتك.</p>
+          <button type="button" class="hold-zone" id="holdBtn">
+            <svg class="hold-ring" viewBox="0 0 168 168">
+              <circle class="track" cx="84" cy="84" r="78"></circle>
+              <circle class="progress" id="holdCircle" cx="84" cy="84" r="78"></circle>
+            </svg>
+            <span style="font-size:1.8rem;">🔒</span>
+            <span style="font-size:0.84rem;font-weight:800;">اضغط مطوّلاً</span>
+          </button>
+        </div>
+
+        <div id="passRevealed" style="display:none;text-align:right;">
+          <div id="passSecretBox" class="card" style="margin-top:12px;"></div>
+          <button type="button" class="btn primary" id="btnNextPass" style="margin-top:12px;">أخفِ البطاقة ومرّر للتالي</button>
+        </div>
+      </div>
+
+      <!-- QR Mode -->
+      <div id="qrPanel" class="card" style="display:none;">
+        <div class="flex-between">
+          <span class="kicker">توزيع الأدوار — أكواد QR</span>
+          <span class="badge sky" id="qrProgress">0 / 4</span>
+        </div>
+        <p class="tiny" style="margin-top:6px;">اضغط على اسم كل لاعب لإظهار كوده السري ليمسحه بكاميرا موبايله (يظهر له اسمه ووظيفته وموقفه فقط دون كشف الأدلة).</p>
+        <div class="qr-grid" id="qrGrid"></div>
+        <button type="button" class="btn primary" id="btnStartInvestigation" style="margin-top:14px;">الكل استلم دوره — دخول غرفة التحقيق</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: INVESTIGATION ROOM (MULTI-ROUND) -->
+    <section id="screenInvestigation" class="screen">
+      <div class="segbar" id="invSegs"></div>
+
+      <div class="timer-bar" id="timerBar">
+        <div>
+          <span class="tiny" style="display:block;">مؤقت الاستجواب</span>
+          <span class="timer-digits" id="timerDisplay">03:00</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="icon-btn" id="btnTimeMinus">−</button>
+          <button type="button" class="icon-btn" id="btnTimePlus">+</button>
+          <button type="button" class="btn amber sm" id="btnTimerToggle">ابدأ</button>
+          <button type="button" class="icon-btn" id="btnTimerReset">↺</button>
+        </div>
+      </div>
+
+      <div class="card crimson">
+        <div class="flex-between">
+          <span class="badge crimson" id="invCaseCat">جريمة</span>
+          <span class="badge amber" id="invRoundBadge">الجولة 1 من 3</span>
+        </div>
+        <h2 id="invCaseTitle" style="font-size:1.3rem;font-weight:900;margin-top:8px;"></h2>
+        <p id="invCaseStory" class="muted" style="color:var(--ink);margin-top:6px;"></p>
+        <div class="divider"></div>
+        <div style="font-size:0.86rem;">
+          <strong style="color:#fda4af;">الضحية:</strong> <span id="invVictimName"></span>
+          <div class="tiny" id="invVictimDesc" style="margin-top:2px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:10px;">
+          <span class="kicker">الأدلة الجنائية المكشوفة</span>
+          <span class="badge sky" id="invAliveBadge">4 لاعبين متبقين</span>
+        </div>
+        <div class="stack-sm" id="cluesList"></div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <span class="kicker">لوحة المشتبه فيهم (الأدوار والدوافع)</span>
+          <span class="tiny">اضغط على أي بطاقة للتفاصيل</span>
+        </div>
+        <div class="suspects-grid" id="suspectsGrid"></div>
+      </div>
+
+      <button type="button" class="btn primary" id="btnGoVote">انتهى الاستجواب — التصويت لاستبعاد مشتبه فيه</button>
+    </section>
+
+    <!-- SCREEN 5: SECRET VOTING (ONLY ACTIVE PLAYERS) -->
+    <section id="screenVote" class="screen">
+      <div class="segbar" id="voteSegs"></div>
+      <div class="card amber">
+        <div class="flex-between">
+          <span class="kicker" id="voteRoundLabel">تصويت الجولة 1</span>
+          <span class="badge amber" id="voteProgress">0 / 4</span>
+        </div>
+        <h2 style="font-size:1.2rem;font-weight:900;margin-top:4px;">من ترشّحون لاستبعاده في هذه الجولة؟</h2>
+        <p class="tiny" style="margin-top:4px;">اللاعب الحاصل على أعلى أصوات سيُستبعد وتنكشف حقيقته فوراً. الصوت يُقفل نهائياً بعد التأكيد.</p>
+        <div class="voter-strip" id="voterStrip"></div>
+      </div>
+
+      <div class="card" id="activeVoterCard">
+        <div class="flex-between" style="margin-bottom:10px;">
+          <div>
+            <span class="tiny">دور التصويت الآن لـ:</span>
+            <h3 id="currentVoterName" style="font-size:1.3rem;font-weight:900;color:var(--amber);"></h3>
+          </div>
+          <span class="badge crimson">صوت نهائي</span>
+        </div>
+        <div class="stack-sm" id="voteOptions"></div>
+        <button type="button" class="btn primary" id="btnConfirmVote" style="margin-top:14px;" disabled>تأكيد صوتي نهائياً</button>
+      </div>
+
+      <div class="card emerald" id="votesDoneCard" style="display:none;text-align:center;">
+        <div style="font-size:2rem;">🔒</div>
+        <h3 style="font-size:1.2rem;font-weight:900;color:#6ee7b7;margin-top:4px;">تم قفل أصوات جميع اللاعبين المتبقين!</h3>
+        <p class="tiny" style="margin-top:4px;">اضغط بالأسفل لبدء العد التنازلي وكشف هوية اللاعب المُستبعد.</p>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn ghost" id="btnBackInv" style="flex:0.4;">رجوع للتحقيق</button>
+        <button type="button" class="btn amber" id="btnResolveRound" disabled>كشف هوية المُستبعد</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: ROUND TRUTH (ELIMINATION REVEAL) -->
+    <section id="screenTruth" class="screen">
+      <div class="segbar" id="truthSegs"></div>
+      <div class="card" style="text-align:center;">
+        <span class="badge amber" id="truthRoundBadge">نتيجة الجولة 1</span>
+        <div class="truth-ring" id="truthRing">
+          <div style="font-size:2.4rem;" id="truthEmoji"></div>
+          <div style="font-size:1.45rem;font-weight:900;margin-top:4px;" id="truthName"></div>
+          <div class="tiny" id="truthRole" style="color:var(--ink);"></div>
+        </div>
+        <h2 id="truthVerdictTitle" style="font-size:1.55rem;font-weight:900;"></h2>
+        <p id="truthVerdictSub" class="muted" style="margin-top:6px;"></p>
+      </div>
+
+      <div class="card">
+        <span class="kicker">تفاصيل تصويت هذه الجولة</span>
+        <div class="stack-sm" id="truthVotesList" style="margin-top:10px;"></div>
+      </div>
+
+      <button type="button" class="btn primary" id="btnTruthNext"></button>
+    </section>
+
+    <!-- SCREEN 7: FINAL REPORT -->
+    <section id="screenFinal" class="screen">
+      <div class="card crimson" style="text-align:center;">
+        <span class="badge crimson" id="finalBadge">انتهت القضية</span>
+        <p class="muted" style="margin-top:10px;">المافيوسو الحقيقي هو:</p>
+        <h2 id="finalCulpritName" style="font-size:2.1rem;font-weight:900;color:#fff;margin:4px 0;"></h2>
+        <div id="finalCulpritRole" style="font-weight:800;color:var(--amber);"></div>
+        <p id="finalCulpritMotive" class="muted" style="color:var(--ink);margin-top:8px;"></p>
+      </div>
+
+      <div class="card amber">
+        <span class="kicker">كيف كانت الأدلة الثلاثة تشير إلى المافيوسو؟</span>
+        <div class="stack-sm" id="finalCluesList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <span class="kicker">لوحة النقاط الحالية</span>
+        <div class="stack-sm" id="finalScoresList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnPlayAgain">قضية جديدة</button>
+        <button type="button" class="btn secondary" id="btnGoHome">الرئيسية</button>
+      </div>
+    </section>
+
+    <footer class="dev-footer">
+      <div class="dev-credit">Developed by : <span>Eng/ Omar Tarshan</span></div>
+      <a class="dev-link-btn" href="https://omartarshan.github.io/Portfolio/links.html" target="_blank" rel="noopener noreferrer">
+        حساباتي وروابط التواصل ↗
+      </a>
+    </footer>
+  </div>
+
+  <!-- COUNTDOWN OVERLAY -->
+  <div class="countdown-overlay" id="countdownOverlay">
+    <span class="badge crimson">لحظة الحقيقة</span>
+    <div class="countdown-ring"><div class="countdown-num" id="countdownNum">3</div></div>
+    <p id="countdownText" style="font-size:1.05rem;font-weight:800;color:var(--amber);">جاري كشف هوية المُستبعد...</p>
+  </div>
+
+  <!-- QR MODAL -->
+  <div class="modal-backdrop" id="modalQr">
+    <div class="modal-card" style="text-align:center;">
+      <div class="flex-between">
+        <span class="badge amber" id="modalQrMeta">QR</span>
+        <button type="button" class="icon-btn" id="btnCloseQr">✕</button>
+      </div>
+      <h3 id="modalQrTitle" style="font-size:1.35rem;font-weight:900;color:var(--amber);margin-top:8px;"></h3>
+      <p class="tiny" style="margin-top:4px;">امسح الكود بكاميرا موبايلك لمعرفة دورك ومكانك وقت الجريمة.</p>
+      <div class="qr-box" id="modalQrSvg"></div>
+      <button type="button" class="btn primary" id="btnMarkQr">تم المسح — إغلاق</button>
+    </div>
+  </div>
+
+  <!-- SUSPECT DOSSIER MODAL -->
+  <div class="modal-backdrop" id="modalSuspect">
+    <div class="modal-card">
+      <div class="flex-between">
+        <span class="badge sky" id="modSusPlayer"></span>
+        <button type="button" class="icon-btn" id="btnCloseSus">✕</button>
+      </div>
+      <h3 id="modSusRole" style="font-size:1.3rem;font-weight:900;margin-top:8px;"></h3>
+      <div class="divider"></div>
+      <div class="stack-sm" style="font-size:0.9rem;">
+        <div><strong style="color:var(--amber);">العلاقة بالضحية:</strong> <span id="modSusRel"></span></div>
+        <div><strong style="color:#fda4af;">الدافع المحتمل:</strong> <span id="modSusMotive"></span></div>
+        <div><strong style="color:#6ee7b7;">إفادته وما معه:</strong> <span id="modSusStatement"></span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="btn-row" id="modSusActions">
+        <button type="button" class="btn secondary sm" id="btnMarkSus" style="flex:1;">تعليم كمشتبه به 🔴</button>
+        <button type="button" class="btn ghost sm" id="btnMarkClr" style="flex:1;">استبعاد مؤقت 🟢</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI GENERATOR MODAL -->
+  <div class="modal-backdrop" id="modalAi">
+    <div class="modal-card">
+      <div class="flex-between">
+        <h3 style="font-size:1.15rem;font-weight:900;">توليد قضية بالذكاء الاصطناعي</h3>
+        <button type="button" class="icon-btn" id="btnCloseAi">✕</button>
+      </div>
+      <p class="tiny" style="margin-top:6px;">هذه الميزة تعمل عبر الإنترنت باستخدام مفتاح <strong>Gemini API</strong> لتوليد قصص عربية جديدة بالكامل بدون تكرار للأدلة أو الشخصيات.</p>
+      <div class="divider"></div>
+      <div class="stack-sm">
+        <label class="tiny" for="aiApiKeyInput">مفتاح Gemini API (يُحفظ على جهازك فقط):</label>
+        <input type="password" id="aiApiKeyInput" class="text-input" style="padding:11px 12px;" placeholder="AIzaSy..." />
+        <label class="tiny" for="aiThemeInput">موضوع القضية (اختياري):</label>
+        <input type="text" id="aiThemeInput" class="text-input" style="padding:11px 12px;" placeholder="مثال: جريمة في قطار أسوان أو سرقة في جامعة" />
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button type="button" class="btn secondary sm" id="btnSaveAiKey" style="flex:0.45;">حفظ المفتاح</button>
+        <button type="button" class="btn amber" id="btnRunAiGen">توليد قضية الآن</button>
+      </div>
+      <p class="tiny" id="aiStatusMsg" style="margin-top:10px;text-align:center;"></p>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div class="modal-backdrop" id="modalBoard">
+    <div class="modal-card">
+      <div class="flex-between">
+        <h3 style="font-size:1.15rem;font-weight:900;">لوحة نقاط الجلسة</h3>
+        <button type="button" class="icon-btn" id="btnCloseBoard">✕</button>
+      </div>
+      <div class="divider"></div>
+      <div class="stack-sm" id="boardBody"></div>
+      <button type="button" class="btn ghost sm" id="btnResetScores" style="width:100%;margin-top:12px;">تصفير النقاط</button>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div class="modal-backdrop" id="modalHelp">
+    <div class="modal-card">
+      <div class="flex-between">
+        <h3 style="font-size:1.15rem;font-weight:900;">طريقة لعب مافيوسو</h3>
+        <button type="button" class="icon-btn" id="btnCloseHelp">✕</button>
+      </div>
+      <div class="divider"></div>
+      <div class="stack-sm" style="font-size:0.88rem;color:var(--muted);">
+        <p><strong style="color:var(--amber);">1. الأدوار السرية:</strong> كل لاعب يستلم وظيفته وموقفه وقت الجريمة، واحد فقط هو <strong>المافيوسو</strong> والباقي <strong>أبرياء</strong>.</p>
+        <p><strong style="color:var(--amber);">2. جولات الإقصاء:</strong> في كل جولة يُكشف دليل جنائي جديد، تستجوبون بعضكم ثم يصوّت المتبقون لاستبعاد مشتبه فيه واحد.</p>
+        <p><strong style="color:var(--amber);">3. كشف الحقيقة:</strong> المُستبعد تنكشف هويته فوراً؛ لو كان المافيوسو تنتهي اللعبة بفوز المحققين، ولو كان بريئاً يخرج من الجولات القادمة ويكمل الباقون بدليل جديد!</p>
+        <p><strong style="color:var(--amber);">4. القصص بالذكاء الاصطناعي:</strong> القضايا الـ 12 تعمل أوفلاين بالكامل، ويمكنك توليد قصص جديدة تماماً عبر الإنترنت من زر الذكاء الاصطناعي.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* 1. PURE OFFLINE QR CODE GENERATOR (ISO/IEC 18004, UTF-8, Versions 1..16) */
+      const QRMath = (function () {
+        const EXP = new Array(256), LOG = new Array(256);
+        for (let i = 0; i < 8; i++) EXP[i] = 1 << i;
+        for (let i = 8; i < 256; i++) EXP[i] = EXP[i - 4] ^ EXP[i - 5] ^ EXP[i - 6] ^ EXP[i - 8];
+        for (let i = 0; i < 255; i++) LOG[EXP[i]] = i;
+        return {
+          glog(n) { if (n < 1) throw new Error('glog'); return LOG[n]; },
+          gexp(n) { while (n < 0) n += 255; while (n >= 256) n -= 255; return EXP[n]; }
+        };
+      })();
+      function QRPoly(num, shift) {
+        let o = 0; while (o < num.length && num[o] === 0) o++;
+        this.num = new Array(num.length - o + shift);
+        for (let i = 0; i < num.length - o; i++) this.num[i] = num[i + o];
+      }
+      QRPoly.prototype.get = function (i) { return this.num[i]; };
+      QRPoly.prototype.len = function () { return this.num.length; };
+      QRPoly.prototype.mul = function (e) {
+        const num = new Array(this.len() + e.len() - 1).fill(0);
+        for (let i = 0; i < this.len(); i++)
+          for (let j = 0; j < e.len(); j++)
+            num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i)) + QRMath.glog(e.get(j)));
+        return new QRPoly(num, 0);
+      };
+      QRPoly.prototype.mod = function (e) {
+        if (this.len() - e.len() < 0) return this;
+        const r = QRMath.glog(this.get(0)) - QRMath.glog(e.get(0));
+        const num = this.num.slice();
+        for (let i = 0; i < e.len(); i++) num[i] ^= QRMath.gexp(QRMath.glog(e.get(i)) + r);
+        return new QRPoly(num, 0).mod(e);
+      };
+      const RS_L = {
+        1:[[1,26,19]],2:[[1,44,34]],3:[[1,70,55]],4:[[1,100,80]],5:[[1,134,108]],
+        6:[[2,86,68]],7:[[2,98,78]],8:[[2,121,97]],9:[[2,146,116]],10:[[2,86,68],[2,87,69]],
+        11:[[4,101,81]],12:[[2,116,92],[2,117,93]],13:[[4,133,107]],14:[[3,145,115],[1,146,116]],
+        15:[[5,109,87],[1,110,88]],16:[[5,122,98],[1,123,99]]
+      };
+      const PAT = [
+        [],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],
+        [6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74]
+      ];
+      function bchDig(d) { let n = 0; while (d !== 0) { n++; d >>>= 1; } return n; }
+      function bchInfo(d) { let x = d << 10; while (bchDig(x) - bchDig(1335) >= 0) x ^= (1335 << (bchDig(x) - bchDig(1335))); return ((d << 10) | x) ^ 21522; }
+      function bchType(d) { let x = d << 12; while (bchDig(x) - bchDig(7973) >= 0) x ^= (7973 << (bchDig(x) - bchDig(7973))); return (d << 12) | x; }
+      function maskBit(p, i, j) {
+        if (p === 0) return (i + j) % 2 === 0; if (p === 1) return i % 2 === 0;
+        if (p === 2) return j % 3 === 0; if (p === 3) return (i + j) % 3 === 0;
+        if (p === 4) return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
+        if (p === 5) return ((i * j) % 2 + (i * j) % 3) === 0;
+        if (p === 6) return ((i * j) % 2 + (i * j) % 3) % 2 === 0;
+        return ((i * j) % 3 + (i + j) % 2) % 2 === 0;
+      }
+      function createQr(text) {
+        const bytes = Array.from(new TextEncoder().encode(text));
+        let v = 1;
+        for (let i = 1; i <= 16; i++) {
+          let cap = 0; for (const b of RS_L[i]) cap += b[0] * b[2];
+          if (bytes.length + (i < 10 ? 2 : 3) <= cap) { v = i; break; }
+          v = i;
+        }
+        const mc = v * 4 + 17;
+        const blocks = [];
+        for (const [cnt, tot, dc] of RS_L[v]) for (let i = 0; i < cnt; i++) blocks.push({ tot, dc });
+        const buf = []; let bl = 0;
+        const put = (num, len) => {
+          for (let i = 0; i < len; i++) {
+            const bi = Math.floor(bl / 8); if (buf.length <= bi) buf.push(0);
+            if (((num >>> (len - i - 1)) & 1) === 1) buf[bi] |= (0x80 >>> (bl % 8));
+            bl++;
+          }
+        };
+        put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach((b) => put(b, 8));
+        let totDc = 0; blocks.forEach((b) => totDc += b.dc);
+        if (bl + 4 <= totDc * 8) put(0, 4);
+        while (bl % 8 !== 0) put(0, 1);
+        while (buf.length < totDc) { buf.push(0xEC); if (buf.length < totDc) buf.push(0x11); }
+        let off = 0, maxDc = 0, maxEc = 0; const dcs = [], ecs = [];
+        for (const b of blocks) {
+          const ecLen = b.tot - b.dc; maxDc = Math.max(maxDc, b.dc); maxEc = Math.max(maxEc, ecLen);
+          const dc = buf.slice(off, off + b.dc); off += b.dc; dcs.push(dc);
+          let rp = new QRPoly([1], 0); for (let i = 0; i < ecLen; i++) rp = rp.mul(new QRPoly([1, QRMath.gexp(i)], 0));
+          const mp = new QRPoly(dc, rp.len() - 1).mod(rp);
+          const ec = new Array(rp.len() - 1);
+          for (let i = 0; i < ec.length; i++) { const mi = i + mp.len() - ec.length; ec[i] = mi >= 0 ? mp.get(mi) : 0; }
+          ecs.push(ec);
+        }
+        const data = [];
+        for (let i = 0; i < maxDc; i++) for (const d of dcs) if (i < d.length) data.push(d[i]);
+        for (let i = 0; i < maxEc; i++) for (const e of ecs) if (i < e.length) data.push(e[i]);
+        const build = (mp, test) => {
+          const m = Array.from({ length: mc }, () => new Array(mc).fill(null));
+          const fnd = (r0, c0) => {
+            for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+              if (r0 + r < 0 || r0 + r >= mc || c0 + c < 0 || c0 + c >= mc) continue;
+              m[r0 + r][c0 + c] = (r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6)) || (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+            }
+          };
+          fnd(0, 0); fnd(mc - 7, 0); fnd(0, mc - 7);
+          const ps = PAT[v - 1];
+          for (const r0 of ps) for (const c0 of ps) {
+            if (m[r0][c0] !== null) continue;
+            for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) m[r0 + r][c0 + c] = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0));
+          }
+          for (let i = 8; i < mc - 8; i++) { if (m[i][6] === null) m[i][6] = i % 2 === 0; if (m[6][i] === null) m[6][i] = i % 2 === 0; }
+          const bits = bchInfo((1 << 3) | mp);
+          for (let i = 0; i < 15; i++) {
+            const bit = !test && (((bits >> i) & 1) === 1);
+            m[i < 6 ? i : i < 8 ? i + 1 : mc - 15 + i][8] = bit;
+            m[8][i < 8 ? mc - i - 1 : i < 9 ? 15 - i : 15 - i - 1] = bit;
+          }
+          m[mc - 8][8] = !test;
+          if (v >= 7) {
+            const vb = bchType(v);
+            for (let i = 0; i < 18; i++) {
+              const bit = !test && (((vb >> i) & 1) === 1);
+              m[Math.floor(i / 3)][i % 3 + mc - 11] = bit;
+              m[i % 3 + mc - 11][Math.floor(i / 3)] = bit;
+            }
+          }
+          let inc = -1, row = mc - 1, bi = 7, by = 0;
+          for (let col = mc - 1; col > 0; col -= 2) {
+            if (col === 6) col--;
+            while (true) {
+              for (let c = 0; c < 2; c++) {
+                if (m[row][col - c] === null) {
+                  let d = by < data.length ? (((data[by] >>> bi) & 1) === 1) : false;
+                  if (maskBit(mp, row, col - c)) d = !d;
+                  m[row][col - c] = d;
+                  if (--bi < 0) { by++; bi = 7; }
+                }
+              }
+              row += inc; if (row < 0 || row >= mc) { row -= inc; inc = -inc; break; }
+            }
+          }
+          return m;
+        };
+        let best = 0, minL = Infinity;
+        for (let mp = 0; mp < 8; mp++) {
+          const mat = build(mp, true); let lost = 0, dark = 0;
+          for (let r = 0; r < mc; r++) for (let c = 0; c < mc; c++) { if (mat[r][c]) dark++; }
+          lost = Math.abs(100 * dark / (mc * mc) - 50);
+          if (lost < minL) { minL = lost; best = mp; }
+        }
+        const fm = build(best, false), q = 2, s = mc + q * 2;
+        let path = '';
+        for (let r = 0; r < mc; r++) for (let c = 0; c < mc; c++) if (fm[r][c]) path += `M${c + q},${r + q}h1v1h-1z`;
+        return { typeNumber: v, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges"><rect width="${s}" height="${s}" fill="#fff"/><path d="${path}" fill="#07080c"/></svg>` };
+      }
+
+      /* 2. SOUND FX */
+      const SoundFX = (function () {
+        let ctx = null, enabled = true;
+        function tone(f, d, t, v, del) {
+          if (!enabled) return;
+          if (!ctx && (window.AudioContext || window.webkitAudioContext)) ctx = new (window.AudioContext || window.webkitAudioContext)();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          const now = ctx.currentTime + (del || 0);
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = t || 'sine'; osc.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(v || 0.08, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+          osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + d + 0.02);
+        }
+        return {
+          setEnabled(val) { enabled = !!val; },
+          isEnabled() { return enabled; },
+          click() { tone(480, 0.055, 'triangle', 0.06); },
+          reveal() { tone(260, 0.16, 'sine', 0.09, 0); tone(392, 0.25, 'triangle', 0.08, 0.09); },
+          clue() { tone(311, 0.14, 'sine', 0.08, 0); tone(466, 0.22, 'triangle', 0.08, 0.09); },
+          lock() { tone(440, 0.07, 'sine', 0.08, 0); tone(660, 0.11, 'triangle', 0.07, 0.06); },
+          count(n) { const b = n === 1 ? 155 : n === 2 ? 130 : 110; tone(b, 0.22, 'sine', 0.12, 0); },
+          verdict() { tone(196, 0.34, 'triangle', 0.09, 0); tone(293.6, 0.38, 'sine', 0.09, 0.12); tone(392, 0.5, 'sine', 0.1, 0.24); }
+        };
+      })();
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      /* 3. 12 REWRITTEN HANDCRAFTED CASES */
+      const DEFAULT_NAMES = ['عمر', 'مصطفى', 'طارق', 'محمود', 'عبد', 'يوسف', 'كريم', 'زياد'];
+      const COLORS = [
+        { bg: 'rgba(225,29,72,0.2)', fg: '#fda4af' }, { bg: 'rgba(245,165,36,0.2)', fg: '#fcd34d' },
+        { bg: 'rgba(56,189,248,0.2)', fg: '#7dd3fc' }, { bg: 'rgba(18,185,129,0.2)', fg: '#6ee7b7' },
+        { bg: 'rgba(168,85,247,0.2)', fg: '#d8b4fe' }, { bg: 'rgba(251,146,60,0.2)', fg: '#fdba74' },
+        { bg: 'rgba(236,72,153,0.2)', fg: '#f9a8d4' }, { bg: 'rgba(99,102,241,0.2)', fg: '#a5b4fc' }
+      ];
+      const HANDCRAFTED_CASES = [
+  {
+    "id": "CASE-01",
+    "title": "جريمة قصر الزمالك",
+    "category": "قتل",
+    "location": "قصر الزمالك — القاهرة",
+    "victim": {
+      "name": "رجل الأعمال رؤوف المنشاوي",
+      "desc": "صاحب مجموعة عقارية كبرى، وُجد مقتولاً داخل مكتبه الخاص الساعة 11:30 مساءً أثناء حفل عيد ميلاده."
+    },
+    "story": "انقطعت الكهرباء داخل القصر لمدة 4 دقائق فقط أثناء الحفل. ومع عودة الإضاءة، عُثر على رؤوف فاقداً للحياة داخل مكتبه، وبجواره خزنة مفتوحة وأثر عراك سريع.",
+    "clues": [
+      {
+        "title": "الدليل الأول: سجل الباب الإلكتروني",
+        "text": "نظام القصر أثبت أن باب المكتب لم يُفتح أثناء انقطاع الكهرباء إلا ببطاقة الدخول الذهبية الخاصة بالموظفين والمقربين المصرّح لهم."
+      },
+      {
+        "title": "الدليل الثاني: بقعة حبر أزرق نادر",
+        "text": "وُجدت بقعة حبر أزرق داكن من قلم فاخر مسحوب من جيبه على مقبض الخزنة المفتوحة داخل المكتب."
+      },
+      {
+        "title": "الدليل الثالث: كاميرا الممر الغربي",
+        "text": "التقطت كاميرا الطوارئ ظلاً لشخص يخرج مسرعاً من الممر الغربي الساعة 11:29 وكان يرتدي ساعة معدنية بسوار مكسور."
+      }
+    ],
+    "clueLinks": [
+      "كان يحمل بطاقة الدخول الذهبية بحكم إدارته المباشرة لعقود الضحية.",
+      "قلمه الفاخر ذو الحبر الأزرق النادر تطابق تماماً مع البقعة الموجودة على الخزنة.",
+      "ساعته المعدنية ظهرت بسوار مكسور في نفس توقيت لقطة الممر الغربي."
+    ],
+    "suspects": [
+      {
+        "role": "المحامي الخاص",
+        "relation": "المستشار القانوني للضحية منذ عشر سنوات",
+        "motive": "رؤوف اكتشف تلاعبه في عقود بيع أراضٍ وهدده بإبلاغ النيابة صباح الغد",
+        "statement": "كان في الممر القريب من المكتب يراجع أوراقاً، يحمل بطاقة ذهبية وقلماً بحبر أزرق فاخر وساعته المعدنية سوارها مكسور.",
+        "qrInfo": "كنت في الطابق العلوي تراجع أوراق العقود، ومعك بطاقة الدخول الذهبية وقلمك الأزرق الفاخر وساعتك المعدنية.",
+        "isCulprit": true
+      },
+      {
+        "role": "مدير الأمن",
+        "relation": "المسؤول عن حراسة القصر وكاميراته",
+        "motive": "رؤوف قرر الاستغناء عن شركته الأمنية بعد خلاف حاد حول الميزانية",
+        "statement": "كان يتفقد لوحة الكهرباء قرب الممر الغربي، يحمل بطاقة ذهبية وساعته المعدنية بها خدش، ويؤكد أنه لم يدخل المكتب.",
+        "qrInfo": "كنت قرب لوحة الكهرباء في الممر الغربي وقت انقطاع النور، ومعك بطاقة الدخول الذهبية وجهاز اللاسلكي.",
+        "isCulprit": false
+      },
+      {
+        "role": "المديرة المالية",
+        "relation": "تشرف على حسابات وأرصدة الشركة",
+        "motive": "خلاف شديد مع رؤوف حول مستحقات وأرباح متأخرة من المشروع الأخير",
+        "statement": "كانت في الصالون المجاور للمكتب، تحمل بطاقة ذهبية وقلماً بحبر أزرق فاخر، وتقول إنها لم تغادر الصالون أثناء الظلام.",
+        "qrInfo": "كنتِ في الصالون القريب من المكتب، ومعكِ بطاقة الدخول الذهبية وقلمكِ الأزرق الفاخر، ولا ترتدين ساعة يد.",
+        "isCulprit": false
+      },
+      {
+        "role": "الشيف الرئيسي",
+        "relation": "يدير مطبخ القصر والحفلات الخاصة",
+        "motive": "أهانه رؤوف بقسوة أمام الضيوف وهدد بطرده بلا مستحقات",
+        "statement": "خرج من المطبخ نحو الممر الغربي بحجة البحث عن كشاف طوارئ، ويرتدي ساعة معدنية سوارها مكسور من الصباح.",
+        "qrInfo": "خرجت من المطبخ إلى الممر الغربي وقت انقطاع الكهرباء تبحث عن كشاف، وترتدي ساعتك المعدنية المكسورة.",
+        "isCulprit": false
+      },
+      {
+        "role": "الصحفي الاستقصائي",
+        "relation": "مدعو لتغطية الحفل ويكتب تحقيقاً عن الشركة",
+        "motive": "رؤوف أوقف نشر تحقيقه الصحفي وتسبب في أزمة كبيرة له مع جريدته",
+        "statement": "شوهد يتجول قرب الطابق العلوي يسجّل ملاحظات بقلم حبر أزرق فاخر، ويدّعي أنه ضل طريقه في الظلام.",
+        "qrInfo": "كنت تتجول في الطابق العلوي تدون ملاحظاتك بقلمك الأزرق الفاخر وقت انقطاع الكهرباء.",
+        "isCulprit": false
+      },
+      {
+        "role": "المهندس المعماري",
+        "relation": "صمم تجديدات القصر والممرات الداخلية",
+        "motive": "رؤوف رفض سداد الدفعة الأخيرة من أتعابه الضخمة",
+        "statement": "كان يقف قرب الممر الغربي يتفقد التوصيلات، ويعرف كل مداخل المكتب لكنه ينكر دخوله.",
+        "qrInfo": "كنت واقفاً قرب الممر الغربي تتحدث عن تصميم القصر وقت انقطاع الكهرباء، وتحمل هاتفك فقط.",
+        "isCulprit": false
+      },
+      {
+        "role": "الطبيب الشخصي",
+        "relation": "يتابع الحالة الصحية للضحية باستمرار",
+        "motive": "اقترض مبلغاً كبيراً من رؤوف وطالبه بردّه فوراً وإلا فضح أمره",
+        "statement": "كان في الشرفة المتصلة بالممر العلوي بحقيبته الطبية، ويقول إنه توجه نحو المكتب للاطمئنان على رؤوف بعد عودة النور.",
+        "qrInfo": "كنت في الشرفة القريبة من الطابق العلوي ومعك حقيبتك الطبية وساعة جلدية سوداء.",
+        "isCulprit": false
+      },
+      {
+        "role": "مدير العلاقات العامة",
+        "relation": "ينسّق حفلات وصفقات رؤوف",
+        "motive": "رؤوف حمّله مسؤولية تسريب خبر صفقة وهدده بإنهاء مستقبله",
+        "statement": "كان قرب السلم الرئيسي يتحدث في الهاتف وقت انقطاع الكهرباء، وشوهد قبلها بدقائق يخرج من مكتب رؤوف غاضباً.",
+        "qrInfo": "كنت قرب السلم الرئيسي تجري مكالمة هاتفية بعد خروجك من نقاش حاد مع رؤوف قبل الحفل.",
+        "isCulprit": false
+      }
+    ]
+  },
+  {
+    "id": "CASE-02",
+    "title": "سرقة ماسة المتحف الكبير",
+    "category": "سرقة",
+    "location": "جناح المجوهرات الملكية — المتحف",
+    "victim": {
+      "name": "المتحف الوطني للآثار",
+      "desc": "اختفت «ماسة الفجر» التي تُقدّر بـ 18 مليون دولار من صندوقها الزجاجي دون أي كسر في الزجاج."
+    },
+    "story": "خلال حفل الافتتاح الخاص، أُغلق جناح المجوهرات لمدة 10 دقائق بدعوى فحص فني طارئ. وعند إعادة فتحه، كانت الماسة الأصلية قد استُبدلت بنسخة زجاجية متقنة.",
+    "clues": [
+      {
+        "title": "الدليل الأول: تعطيل حساسات الليزر",
+        "text": "سجل النظام أثبت أن حساسات الليزر أُوقفت بكود صيانة داخلي لا يملكه إلا فريق التقنية أو الترميم."
+      },
+      {
+        "title": "الدليل الثاني: طرف قفاز سيليكون أبيض",
+        "text": "عُثر بجوار الصندوق الزجاجي على طرف ممزق من قفاز سيليكون أبيض دقيق يُستخدم في فحص الأحجار الكريمة دون ترك بصمات."
+      },
+      {
+        "title": "الدليل الثالث: حقيبة معدنية ثقيلة",
+        "text": "رصدت بوابة الخدمات الخلفية شخصاً يخرج بحقيبة أدوات معدنية ثقيلة مبطنة بالرغوة بعد 3 دقائق فقط من إغلاق الجناح."
+      }
+    ],
+    "clueLinks": [
+      "كان يملك كود الصيانة الداخلي لتعطيل الليزر أثناء فحص التثبيت.",
+      "يستخدم قفازات السيليكون البيضاء يومياً في التعامل مع الماسة.",
+      "خرج بحقيبة أدواته المعدنية المبطنة من بوابة الخدمات في نفس التوقيت."
+    ],
+    "suspects": [
+      {
+        "role": "خبير ترميم المجوهرات",
+        "relation": "المشرف المباشر على تثبيت الماسة في الصندوق",
+        "motive": "غارق في ديون مالية ضخمة ويواجه تهديداً بالسجن",
+        "statement": "كان داخل الجناح قبل الإغلاق مباشرة، يملك كود الصيانة وقفازات سيليكون بيضاء وحقيبة أدوات معدنية مبطنة.",
+        "qrInfo": "كنت داخل الجناح تراجع تثبيت القطع، ومعك كود الصيانة وقفازات السيليكون وحقيبة أدواتك المعدنية.",
+        "isCulprit": true
+      },
+      {
+        "role": "مهندسة أنظمة الأمان",
+        "relation": "صممت شبكة الليزر وأجهزة الإنذار",
+        "motive": "خلاف مالي حاد مع إدارة المتحف حول مستحقات عقد الحماية",
+        "statement": "كانت عند لوحة التحكم الخلفية وتملك كود الصيانة، وشوهدت تتجه نحو بوابة الخدمات بحقيبة لابتوب سوداء.",
+        "qrInfo": "كنتِ عند لوحة التحكم الخلفية تتابعين أجهزة الإنذار، ومعكِ كود الصيانة وحقيبة لابتوب سوداء.",
+        "isCulprit": false
+      },
+      {
+        "role": "تاجر التحف والمجوهرات",
+        "relation": "ضيف شرف ومنافس قديم على شراء الماسة",
+        "motive": "حاول شراء الماسة لسنوات ورُفض عرضه أكثر من مرة",
+        "statement": "كان يقف ملاصقاً للصندوق الزجاجي قبل الإغلاق ويحمل في جيبه قفازات سيليكون بيضاء وعدسة فحص دقيقة.",
+        "qrInfo": "كنت واقفاً أمام الصندوق الزجاجي تفحص الماسة من بعيد، ومعك عدستك وقفازات الفحص البيضاء.",
+        "isCulprit": false
+      },
+      {
+        "role": "مصور الفعاليات",
+        "relation": "يوثق الافتتاح الخاص للمتحف",
+        "motive": "تلقى عرضاً مالياً مشبوهاً مقابل صور قريبة ومخططات للجناح",
+        "statement": "كان يتنقل قرب بوابة الخدمات ومعه حقيبة كاميرات معدنية ثقيلة، ويدّعي أنه كان يغيّر العدسات.",
+        "qrInfo": "كنت قرب بوابة الخدمات ترتّب معدات التصوير داخل حقيبتك المعدنية الثقيلة.",
+        "isCulprit": false
+      },
+      {
+        "role": "مدير القاعة",
+        "relation": "المسؤول الإداري عن تنظيم جناح المجوهرات",
+        "motive": "يواجه تحقيقاً داخلياً بسبب عجز مالي في ميزانية المعرض",
+        "statement": "هو من أمر بإغلاق الجناح للعشر دقائق، وكان يقف خلف الستار الجانبي يتحدث بهمس في هاتفه.",
+        "qrInfo": "أشرفت على إغلاق الجناح لمدة عشر دقائق، ووقفت في الممر الجانبي تجري مكالمة سريعة.",
+        "isCulprit": false
+      },
+      {
+        "role": "فني الإضاءة",
+        "relation": "ضبط كشافات العرض فوق الصندوق",
+        "motive": "رواتبه متأخرة منذ ثلاثة أشهر وتشاجر مع الإدارة صباح الحفل",
+        "statement": "كان فوق السلم الجانبي داخل الجناح ومعه حقيبة أدوات معدنية، ويؤكد أنه لم ينزل ناحية الصندوق.",
+        "qrInfo": "كنت تضبط الكشافات فوق الصندوق ومعك حقيبة أدواتك المعدنية قبل إخلاء الجناح.",
+        "isCulprit": false
+      },
+      {
+        "role": "المرشدة السياحية",
+        "relation": "تعرف كل الممرات السرية وأبواب الخدمات بالمتحف",
+        "motive": "تم استبعادها من منصب الإشراف لصالح زميل أقل خبرة",
+        "statement": "شوهدت تعبر ممر الخدمات الخلفي وقت الإغلاق بحجة إحضار كتيبات للزوار، ولم يراها أحد في القاعة الرئيسية.",
+        "qrInfo": "مررتِ بممر الخدمات الخلفي لإحضار كتيبات الزوار أثناء إغلاق الجناح.",
+        "isCulprit": false
+      },
+      {
+        "role": "الصحفية الثقافية",
+        "relation": "تغطي حدث الافتتاح وتجمع معلومات عن ثغرات الأمن",
+        "motive": "خلاف قديم مع مدير المتحف وتسعى لفضيحة إعلامية كبرى",
+        "statement": "تسللت إلى مدخل الجناح أثناء إغلاقه لالتقاط صور حصرية، وادّعت أنها لم ترَ أحداً بالداخل.",
+        "qrInfo": "اقتربتِ من مدخل الجناح المغلق لتصوير لقطة حصرية بهاتفك قبل أن يطلب الأمن ابتعادك.",
+        "isCulprit": false
+      }
+    ]
+  },
+  {
+    "id": "CASE-03",
+    "title": "كأس السم في حفل العشاء",
+    "category": "تسميم",
+    "location": "مطعم النيل البانورامي — الطابق 30",
+    "victim": {
+      "name": "الناقد الغذائي سليم بدر",
+      "desc": "أشهر ناقد مطاعم، سقط مغشياً عليه بعد رشفة واحدة من عصير الرمان الخاص به أثناء العشاء."
+    },
+    "story": "كان سليم يستعد لإعلان تقييمه السنوي الذي يصنع شهرة المطاعم أو يغلقها. أثبت الفحص السريع وجود مادة سامة بلا طعم داخل كأسه الخاص.",
+    "clues": [
+      {
+        "title": "الدليل الأول: مركّب طبي نادر",
+        "text": "التحليل أظهر أن المادة السامة مستخلصة بجرعة محسوبة من دواء نادر للقلب لا يتقن تحضيره إلا شخص ذو خلفية طبية أو صيدلانية."
+      },
+      {
+        "title": "الدليل الثاني: كاميرا ممر التقديم",
+        "text": "أظهرت الكاميرا شخصاً يمر سريعاً بممر التقديم ويمد يده قرب صينية الكؤوس قبل وصولها للطاولة بدقيقتين."
+      },
+      {
+        "title": "الدليل الثالث: منديل برائحة اللافندر",
+        "text": "وُجد تحت طاولة تجهيز المشروبات منديل قماشي فخم تفوح منه رائحة عطر لافندر قوي ومميز."
+      }
+    ],
+    "clueLinks": [
+      "خلفيتها الصيدلانية مكنتها من ضبط الجرعة الدقيقة من دواء القلب.",
+      "دخلت ممر التقديم قبل تقديم الكؤوس بدقيقتين بحجة فحص المكونات.",
+      "عطر اللافندر القوي الذي تضعه تطابق تماماً مع المنديل الموجود تحت الطاولة."
+    ],
+    "suspects": [
+      {
+        "role": "خبيرة التغذية والصيدلانية",
+        "relation": "شريكة سابقة للضحية في تأليف كتاب",
+        "motive": "سرق سليم أبحاثها ونسب الكتاب لنفسه بالكامل",
+        "statement": "دخلت ممر التقديم قبل العشاء بدقيقتين لمراجعة مكونات الطبق، ولديها خلفية صيدلانية وتضع عطر لافندر مميزاً.",
+        "qrInfo": "مررتِ بممر التقديم لمراجعة مكونات الوجبات بحكم تخصصك الصيدلاني، وتضعين عطرك المفضل باللافندر.",
+        "isCulprit": true
+      },
+      {
+        "role": "صاحب المطعم",
+        "relation": "مضيف العشاء ومالك المكان",
+        "motive": "سليم هدده بتقييم سلبي قاسٍ سيدمّر سمعة المطعم",
+        "statement": "دخل ممر التقديم بنفسه للتأكد من جودة التقديم، وكان متوتراً جداً وتشاجر مع سليم قبل الجلوس.",
+        "qrInfo": "دخلت ممر التقديم لمتابعة تجهيز طاولة سليم بنفسك، وتضع عطراً خشبياً قوياً.",
+        "isCulprit": false
+      },
+      {
+        "role": "الطبيب الصديق",
+        "relation": "صديق قديم لسليم ويجلس بجواره",
+        "motive": "خلاف عائلي ومالي حاد حول عقار مشترك بينهما",
+        "statement": "يعرف أدوية القلب جيداً، وقام من الطاولة مرتين قبل وصول الكؤوس متجهاً ناحية الممر الجانبي.",
+        "qrInfo": "قمت من الطاولة مرتين لإجراء مكالمة قرب الممر الجانبي، ومعك حقيبتك الصغيرة بحكم عملك كطبيب.",
+        "isCulprit": false
+      },
+      {
+        "role": "النادل الرئيسي",
+        "relation": "المسؤول عن حمل الصينية وتقديم الكؤوس",
+        "motive": "سليم أهانه وخصم من تقييم خدمته وتسبب في إنذاره سابقاً",
+        "statement": "كان آخر من حمل صينية الكؤوس في ممر التقديم، وارتبك بشدة عندما سقط سليم.",
+        "qrInfo": "حملت صينية العصير من ممر التقديم إلى الطاولة، ولا تضع أي عطور أثناء العمل.",
+        "isCulprit": false
+      },
+      {
+        "role": "الشيف المساعدة",
+        "relation": "تُعدّ العصائر والمشروبات الخاصة",
+        "motive": "تطمح لمنصب الشيف الرئيسي وترى أن فشل العشاء سيطيح بمديرها",
+        "statement": "أعدّت عصير الرمان بيديها في ممر التقديم وتضع عطراً برائحة اللافندر، لكنها تنكر وضع أي مواد غريبة.",
+        "qrInfo": "جهّزتِ عصير الرمان داخل قسم التحضير، وتضعين عطر لافندر خفيفاً ولا خبرة لديكِ بالأدوية.",
+        "isCulprit": false
+      },
+      {
+        "role": "المستثمر المنافس",
+        "relation": "يموّل سلسلة مطاعم منافسة للمكان",
+        "motive": "سليم كان سيفضح مخالفات جودة في مطاعمه غداً",
+        "statement": "غادر الطاولة إلى ممر دورات المياه القريب من المطبخ قبل تقديم العصير مباشرة.",
+        "qrInfo": "غادرت الطاولة لدقائق نحو الممر القريب من المطبخ للرد على اتصال عاجل.",
+        "isCulprit": false
+      },
+      {
+        "role": "البلوجر الشهيرة",
+        "relation": "منافسة سليم في تقييم المطاعم",
+        "motive": "سليم سخر من مصداقيتها علناً وأفقدها عدة عقود إعلانية",
+        "statement": "وقفت قرب طاولة العصائر لتصوير لقطة سريعة قبل التقديم، وكانت تحمل زجاجة صغيرة في حقيبتها تقول إنها عطر.",
+        "qrInfo": "وقفتِ قرب قسم التقديم لتصوير المشروبات بهاتفك، ومعكِ زجاجة عطر فانيليا في حقيبتك.",
+        "isCulprit": false
+      },
+      {
+        "role": "مديرة العلاقات العامة",
+        "relation": "نظّمت العشاء ودعت الحضور",
+        "motive": "سليم اكتشف دفعها رشاوى لتقييمات وهمية وهدد بكشفها",
+        "statement": "شوهدت تتحدث مع النادل في ممر التقديم قبل خروج الكؤوس وتطلب منه تمييز كأس سليم.",
+        "qrInfo": "طلبتِ من النادل في ممر التقديم تجهيز كأس خاص لسليم لالتقاط صورة تذكارية للحفل.",
+        "isCulprit": false
+      }
+    ]
+  },
+  {
+    "id": "CASE-04",
+    "title": "ملفات الابتزاز الأسود",
+    "category": "ابتزاز",
+    "location": "مقر شركة أفق للإنتاج الإعلامي",
+    "victim": {
+      "name": "المنتج عادل صبحي",
+      "desc": "تلقى رسالة ابتزاز تطالبه بـ 5 ملايين جنيه خلال ساعات وإلا ستُنشر تسجيلات سرية من غرفة المونتاج."
+    },
+    "story": "عُثر على تسجيلات سرية قد نُسخت من جهاز غرفة المونتاج المغلقة أثناء وجود فريق العمل في السهرة التحضيرية بالمقر ليلة أمس.",
+    "clues": [
+      {
+        "title": "الدليل الأول: الدخول بحساب المونتاج",
+        "text": "سجل النظام أثبت أن النسخ تم الساعة 1:20 ليلاً باستخدام حساب صلاحيات غرفة المونتاج والإدارة."
+      },
+      {
+        "title": "الدليل الثاني: فلاشة معدنية حمراء",
+        "text": "سجل الجهاز رصد توصيل فلاشة معدنية حمراء سريعة مسجّلة باسم «الحمراء-1»."
+      },
+      {
+        "title": "الدليل الثالث: عبارة متكررة في التهديد",
+        "text": "رسالة الابتزاز تكرر عبارة مميزة هي «الحساب لا يسقط بالتقادم»، وهي نفس الجملة التي اعتاد شخص واحد كتابتها في رسائل العمل."
+      }
+    ],
+    "clueLinks": [
+      "يملك صلاحية الدخول المباشر على أجهزة غرفة المونتاج ليلاً.",
+      "يحمل الفلاشة المعدنية الحمراء المطابقة لسجل الجهاز.",
+      "يستخدم عبارة «الحساب لا يسقط بالتقادم» باستمرار في مراسلاته."
+    ],
+    "suspects": [
+      {
+        "role": "كبير المونتيرين",
+        "relation": "يدير غرفة المونتاج منذ 6 سنوات",
+        "motive": "عادل حذف اسمه من تتر الفيلم الفائز بالجائزة ومنحه لقريب له",
+        "statement": "كان في المقر ليلاً يراجع مونتاج الإعلان، يملك حساب الغرفة وفلاشة معدنية حمراء، ويكرر عبارة «الحساب لا يسقط بالتقادم».",
+        "qrInfo": "بقيتَ في غرفة المونتاج ليلاً تراجع اللقطات، ومعك فلاشتك المعدنية الحمراء وحسابك الإداري.",
+        "isCulprit": true
+      },
+      {
+        "role": "مديرة الحسابات",
+        "relation": "تراجع ميزانيات الإنتاج والمصروفات",
+        "motive": "تجاهل عادل تقاريرها حول تجاوزات مالية وحمّلها الخسارة",
+        "statement": "بقيت في المقر ليلاً لإنهاء الحسابات وتملك حساب دخول إدارياً، وتقول إنها لم تدخل غرفة المونتاج.",
+        "qrInfo": "بقيتِ في مكتب الحسابات ليلاً تنهين الميزانية، وتملكين صلاحية إدارية لكن لا تحملين فلاشة حمراء.",
+        "isCulprit": false
+      },
+      {
+        "role": "كاتب السيناريو",
+        "relation": "مؤلف المسلسل الجديد للشركة",
+        "motive": "عادل غيّر نهاية قصته بالكامل دون استشارته",
+        "statement": "كان في المقر ليلاً يناقش التعديلات ويكرر دائماً عبارة «الحساب لا يسقط بالتقادم» في حواراته، وشوهد قرب باب المونتاج.",
+        "qrInfo": "كنت في المقر ليلاً تراجع المشاهد المعدّلة، وتعتاد استخدام عبارة «الحساب لا يسقط بالتقادم» في كتاباتك.",
+        "isCulprit": false
+      },
+      {
+        "role": "مهندس الصوت",
+        "relation": "يسجّل ويدمج حوارات الأفلام",
+        "motive": "حرمه عادل من نسبته المتفق عليها في أرباح العمل الأخير",
+        "statement": "كان يعمل في استوديو الصوت الملاصق للمونتاج ليلاً ويحمل فلاشة معدنية حمراء لنقل ملفات الصوت.",
+        "qrInfo": "كنت في استوديو الصوت الملاصق للمونتاج ليلاً، ومعك فلاشة معدنية حمراء لملفات الصوت.",
+        "isCulprit": false
+      },
+      {
+        "role": "الممثلة الصاعدة",
+        "relation": "بطلة العمل السابق للشركة",
+        "motive": "استبدلها عادل فجأة بممثلة أخرى في اللحظة الأخيرة",
+        "statement": "حضرت المقر ليلاً بحجة استلام ملابس التصوير، وتجادلت مع عادل بحدة أمام الموظفين.",
+        "qrInfo": "حضرتِ إلى المقر ليلاً لاستلام أغراضك وتناقشتِ بحدة مع عادل قبل أن تجلسي في قاعة الانتظار.",
+        "isCulprit": false
+      },
+      {
+        "role": "مدير التصوير",
+        "relation": "شريك فني قديم للضحية",
+        "motive": "خلاف حاد حول طريقة الإخراج وإهانة علنية أمام الطاقم",
+        "statement": "كان في غرفة المعدات المجاورة للمونتاج ليلاً يفرغ كروت الكاميرات، واختفى عن الأنظار لنصف ساعة.",
+        "qrInfo": "كنت في غرفة المعدات المجاورة تفرغ بطاقات الذاكرة الخاصة بالكاميرات وقت السهرة.",
+        "isCulprit": false
+      },
+      {
+        "role": "مساعد الإنتاج",
+        "relation": "يحمل مفاتيح الغرف وينسق مواعيد المقر",
+        "motive": "يعمل ساعات إضافية طوال الشهر بلا أجر أو تقدير",
+        "statement": "كان آخر من أغلق أبواب الطابق ليلاً، وشوهد يدخل غرفة المونتاج لوضع ملفات ورقية.",
+        "qrInfo": "كنت تنظم المقر ليلاً وتغلق الغرف، ودخلت المونتاج لدقيقة واحدة لوضع أوراق التصوير.",
+        "isCulprit": false
+      },
+      {
+        "role": "مدير التسويق",
+        "relation": "يدير الحملات الإعلانية للأفلام",
+        "motive": "عادل حمّله فشل الحملة الأخيرة وهدده بخصم مكافأته",
+        "statement": "كان في المقر ليلاً يطلب لقطات دعائية من المونتاج، وبقي وحده في الممر بعد منتصف الليل.",
+        "qrInfo": "كنت في الممر القريب من المونتاج تنتظر لقطات الإعلان الدعائي بعد منتصف الليل.",
+        "isCulprit": false
+      }
+    ]
+  },
+  {
+    "id": "CASE-05",
+    "title": "اختطاف وريث شركة النيل",
+    "category": "اختطاف",
+    "location": "فيلا المنتجع الخاص — الساحل",
+    "victim": {
+      "name": "آدم (نجل رئيس مجلس الإدارة)",
+      "desc": "اختفى الشاب آدم من حديقة الفيلا الساعة 8 مساءً، وتُركت رسالة فدية تطلب التنازل عن صفقة الأراضي."
+    },
+    "story": "بوابات المنتجع كانت مؤمّنة بالكامل، مما يثبت أن الخاطف استغل سيارة بتصريح دائم ومعرفة دقيقة بعادات آدم اليومية.",
+    "clues": [
+      {
+        "title": "الدليل الأول: تصريح السيارة الدائم",
+        "text": "سجل البوابة كشف خروج سيارة واحدة فقط في وقت الاختفاء تحمل ملصق الدخول الدائم للمنتجع."
+      },
+      {
+        "title": "الدليل الثاني: رمال الشاطئ الشرقي",
+        "text": "عُثر عند باب الحديقة الخلفي على آثار حذاء عالقة بها رمال صفراء ناعمة خاصة بالشاطئ الشرقي المعزول."
+      },
+      {
+        "title": "الدليل الثالث: مكالمة الاستدراج",
+        "text": "قبل اختفاء آدم بدقائق، تلقى مكالمة مدتها 12 ثانية من شخص مسجّل على هاتفه بلقب «الكابتن» يستدرجه للحديقة."
+      }
+    ],
+    "clueLinks": [
+      "سيارته كانت تحمل ملصق الدخول الدائم وخرجت في نفس التوقيت.",
+      "حذاؤه الرياضي كان مغطى برمال الشاطئ الشرقي المعزول.",
+      "اسمه محفوظ لدى آدم بلقب «الكابتن» واستدرجه بتلك المكالمة."
+    ],
+    "suspects": [
+      {
+        "role": "المدرب الرياضي الشخصي",
+        "relation": "يدرّب آدم يومياً منذ عامين ويلقّبه بالكابتن",
+        "motive": "والد آدم رفض تمويل أكاديميته الرياضية وفضح ديونه",
+        "statement": "يملك تصريح دخول دائم بسيارته، وكان يمشي على الشاطئ الشرقي قبل العشاء، وآدم يناديه دائماً بـ«الكابتن».",
+        "qrInfo": "كنت في المنتجع بسيارتك ذات التصريح الدائم، وتمرّنت قرب الشاطئ الشرقي قبل العشاء، وآدم يسجّل اسمك بالكابتن.",
+        "isCulprit": true
+      },
+      {
+        "role": "نائب رئيس الشركة",
+        "relation": "الشريك التنفيذي لوالد آدم",
+        "motive": "يريد إجبار الأب على التنازل عن صفقة الأراضي لصالحه",
+        "statement": "يملك سيارة بتصريح دخول دائم، وغادر طاولة العشاء لمدة 20 دقيقة وقت الاختفاء بحجة مكالمة عمل.",
+        "qrInfo": "كنت في الفيلا بسيارتك ذات التصريح الدائم، وخرجت للحديقة الأمامية لإجراء مكالمة عمل قصيرة.",
+        "isCulprit": false
+      },
+      {
+        "role": "قبطان اليخت",
+        "relation": "يقود يخت العائلة ويناديه الجميع بالكابتن",
+        "motive": "خلاف حاد مع الأب حول تكاليف صيانة اليخت ومستحقاته",
+        "statement": "حذاؤه عليه رمال الشاطئ الشرقي ويُلقّب بالكابتن، وشوهد قرب الحديقة الخلفية قبل الساعة الثامنة.",
+        "qrInfo": "كنت قرب الشاطئ الشرقي تجهّز اليخت، ومشيت قرب الحديقة الخلفية ولا تملك سيارة بتصريح دائم.",
+        "isCulprit": false
+      },
+      {
+        "role": "مديرة الفيلا",
+        "relation": "تشرف على الخدمة ومواعيد الحراسة",
+        "motive": "تخشى اكتشاف تلاعبها في فواتير مصاريف المنتجع",
+        "statement": "تعرف كل نقاط ضعف الحراسة، وأغلقت بوابة الحديقة الخلفية بنفسها قبل الاختفاء بدقائق.",
+        "qrInfo": "كنتِ تشرفين على تجهيز العشاء وأغلقتِ باب الحديقة الخلفي قبل الثامنة بدقائق.",
+        "isCulprit": false
+      },
+      {
+        "role": "المحامي المنافس",
+        "relation": "حضر المنتجع للتفاوض حول صفقة الأراضي",
+        "motive": "تعطيل توقيع العقد بأي ثمن قبل صباح الغد",
+        "statement": "دخل بسيارة بتصريح زائر مؤقت، وشوهد يتحدث مع آدم على انفراد قرب المسبح قبل الاختفاء.",
+        "qrInfo": "حضرت للفيلا بتصريح زائر مؤقت، وتحدثت مع آدم لدقائق قرب المسبح قبل العشاء.",
+        "isCulprit": false
+      },
+      {
+        "role": "المهندس الزراعي",
+        "relation": "يشرف على حدائق وممرات المنتجع",
+        "motive": "الأب قلّص ميزانية فريقه وهدده بالاستغناء عنه",
+        "statement": "كان يعمل قرب السور الخلفي للفيلا، وحذاؤه به آثار تراب ورمال من أطراف المنتجع.",
+        "qrInfo": "كنت تتفقد نظام الري خلف الفيلا وقت المساء، وحذاؤك به آثار تراب ورمال.",
+        "isCulprit": false
+      },
+      {
+        "role": "الصديق الجامعي",
+        "relation": "ضيف مقيم مع آدم في الفيلا",
+        "motive": "غيرة شديدة وخلاف قديم حول مشروع تخرّج استأثر به آدم",
+        "statement": "آخر من جلس مع آدم قبل خروجه للحديقة، ويقول إنه نام في غرفته ولم يسمع شيئاً.",
+        "qrInfo": "جلست مع آدم في الصالة قبل الثامنة، ثم دخلت غرفتك بالفيلا ولا تملك سيارة بالمنتجع.",
+        "isCulprit": false
+      },
+      {
+        "role": "منظّم الحفلات",
+        "relation": "يجهّز حفل الصفقة داخل المنتجع",
+        "motive": "الأب ألغى نصف ميزانية الحفل وكبّده خسارة كبيرة",
+        "statement": "كان ينقل معدات قرب البوابة الجانبية بسيارة نقل صغيرة، واختفى عن العمال لمدة ربع ساعة.",
+        "qrInfo": "كنت تتابع تجهيز الإضاءة قرب المسبح والممر الجانبي طوال المساء.",
+        "isCulprit": false
+      }
+    ]
+  },
+  {
+    "id": "CASE-06",
+    "title": "لوحة المزوّر المحترف",
+    "category": "تزوير",
+    "location": "جاليري وسط البلد للفنون",
+    "victim": {
+      "name": "دار المزادات العالمية",
+      "desc": "بِيعت لوحة نادرة بمليون دولار، واكتشف الخبراء بعد ساعات أنها نسخة مزوّرة طازجة الطلاء!"
+    },
+    "story": "اللوحة الأصلية كانت في المخزن المكيّف طوال يوم المزاد، مما يعني أن الاستبدال تم داخل الجاليري بيد شخص محترف قبل بدء العرض بساعة.",
+    "clues": [
+      {
+        "title": "الدليل الأول: زيت الكتان البلجيكي",
+        "text": "الفحص الكيميائي أثبت استخدام زيت كتان بلجيكي نادر في طلاء النسخة المزوّرة، وهو لا يُستخدم إلا في أعمال الترميم أو الرسم الكلاسيكي."
+      },
+      {
+        "title": "الدليل الثاني: فتح المخزن بالمفتاح الاحتياطي",
+        "text": "أظهر القفل الإلكتروني أن المخزن فُتح قبل المزاد بنصف ساعة بمفتاح احتياطي لم يُسجّل في الدفتر."
+      },
+      {
+        "title": "الدليل الثالث: شظية إطار مذهّب",
+        "text": "عُثر داخل شنطة سيارة أحد الحاضرين في الجراج على شظية خشب مذهّب مطابقة تماماً لإطار اللوحة الأصلية."
+      }
+    ],
+    "clueLinks": [
+      "يستخدم زيت الكتان البلجيكي في مرسمه وأعمال الترميم.",
+      "حصل على نسخة المفتاح الاحتياطي أثناء فحصه للوحة بالمخزن.",
+      "شظية الإطار المذهّب وُجدت داخل شنطة سيارته في الجراج."
+    ],
+    "suspects": [
+      {
+        "role": "الفنان المرمّم",
+        "relation": "يقيّم ويرمّم اللوحات قبل عرضها للمزاد",
+        "motive": "أُهمل فنه الشخصي لسنوات وأراد ضربته الكبرى",
+        "statement": "فحص اللوحة بالمخزن قبل المزاد، ويستخدم زيت الكتان البلجيكي، وسيارته في الجراج بها شظية خشب مذهّب.",
+        "qrInfo": "كنت تفحص اللوحة قبل العرض بحكم عملك، وتستخدم زيت الكتان البلجيكي، وسيارتك مركونة في الجراج.",
+        "isCulprit": true
+      },
+      {
+        "role": "مديرة الجاليري",
+        "relation": "صاحبة المكان والمشرفة على المزاد",
+        "motive": "الجاليري مهدد بالإفلاس بسبب ديون الإيجار والضرائب",
+        "statement": "تملك مفاتيح المخزن كلها، ودخلت المخزن وحدها قبل العرض لتفقد الإضاءة وتنكر لمس اللوحة.",
+        "qrInfo": "دخلتِ المخزن قبل العرض لمتابعة الترتيبات، وتملكين المفاتيح لكنكِ لا تجيدين الرسم الزيتي.",
+        "isCulprit": false
+      },
+      {
+        "role": "أستاذ الفنون الجميلة",
+        "relation": "ناقد فني مدعو لفحص اللوحات",
+        "motive": "يدّعي أن اللوحة كانت ملك عائلته قديماً ويريد استعادتها",
+        "statement": "يستخدم زيت الكتان البلجيكي في مرسمه، وتسلل إلى ممر المخزن قبل المزاد بحجة رؤية اللوحة عن قرب.",
+        "qrInfo": "اقتربت من ممر المخزن قبل المزاد لإلقاء نظرة فنية، وتستخدم زيت الكتان البلجيكي في أعمالك.",
+        "isCulprit": false
+      },
+      {
+        "role": "نجار الإطارات",
+        "relation": "صنع وثبّت الإطار المذهّب الجديد للوحة",
+        "motive": "لم يستلم أتعابه عن آخر أربع لوحات وتشاجر مع الإدارة",
+        "statement": "ثبّت الإطار داخل المخزن قبل العرض، وفي شنطة سيارته شظايا خشب مذهّب كثيرة بحكم عمله.",
+        "qrInfo": "قمت بتثبيت إطار اللوحة قبل المزاد، وفي سيارتك بقايا خشب مذهّب من ورشتك ولا علاقة لك بالرسم.",
+        "isCulprit": false
+      },
+      {
+        "role": "جامع اللوحات",
+        "relation": "أحد كبار المزايدين الحاضرين",
+        "motive": "خسر المزاد السابق لصالح منافسه ويريد الانتقام منه",
+        "statement": "وصل قبل المزاد بساعة وتجول في الممرات الخلفية، وشوهد يتحدث مع حارس المخزن على انفراد.",
+        "qrInfo": "وصلت مبكراً قبل المزاد وتحدثت مع الحارس قرب الممر الخلفي للاستفسار عن اللوحة.",
+        "isCulprit": false
+      },
+      {
+        "role": "حارس القاعة",
+        "relation": "المسؤول عن مراقبة باب المخزن",
+        "motive": "يمر بضائقة مالية شديدة وراتبه متأخر",
+        "statement": "ترك موقعه أمام باب المخزن لمدة عشر دقائق قبل المزاد بحجة إحضار القهوة.",
+        "qrInfo": "ابتعدت عن باب المخزن لعشر دقائق لإحضار القهوة، ولم تلاحظ أحداً يدخل.",
+        "isCulprit": false
+      },
+      {
+        "role": "المصورة الفوتوغرافية",
+        "relation": "صوّرت اللوحة لكتالوج المزاد",
+        "motive": "خلاف مع إدارة الجاليري بعد رفض نشر اسمها على الكتالوج",
+        "statement": "دخلت المخزن قبل العرض لالتقاط صور إضافية للوحة بحامل ثلاثي وحقيبة كبيرة.",
+        "qrInfo": "دخلتِ المخزن قبل العرض لتصوير تفاصيل اللوحة، ومعكِ حقيبة الكاميرا فقط.",
+        "isCulprit": false
+      },
+      {
+        "role": "وسيط التأمين",
+        "relation": "المسؤول عن بوليصة تأمين اللوحة",
+        "motive": "عليه ديون كبيرة ويريد التلاعب في تعويض التأمين",
+        "statement": "كان يتفقد أختام المخزن قبل العرض، وخرج إلى الجراج مرتين خلال نصف ساعة.",
+        "qrInfo": "تفقدت أختام المخزن ثم نزلت للجراج لإحضار أوراق بوليصة التأمين من سيارتك.",
+        "isCulprit": false
+      }
+    ]
+  },
+  {
+    "id": "CASE-07",
+    "title": "شحنة الميناء المشبوهة",
+    "category": "تهريب",
+    "location": "ميناء الإسكندرية التجاري — رصيف 9",
+    "victim": {
+      "name": "هيئة الجمارك والأمن التجاري",
+      "desc": "تم تهريب 4 صناديق آثار داخل حاوية «أجهزة طبية» عبرت التفتيش بوثائق مختومة."
+    },
+    "story": "مرت الحاوية دون تفتيش يدوي بفضل ختم تخليص سريع وتعديل رقمي في وزن الشحنة تم قبل إبحار السفينة بساعة واحدة.",
+    "clues": [
+      {
+        "title": "الدليل الأول: تعديل الوزن الرقمي",
+        "text": "سجل الشبكة أثبت تعديل وزن الحاوية من 4.8 طن إلى 4.1 طن عبر جهاز محمول متصل بشبكة الميناء."
+      },
+      {
+        "title": "الدليل الثاني: الختم الأخضر السريع",
+        "text": "بوليصة الشحن حملت ختماً أخضر للتخليص الفوري لا يملكه إلا المخلص الجمركي أو مشرف الرصيف."
+      },
+      {
+        "title": "الدليل الثالث: حجز سفر مفاجئ",
+        "text": "تلقى الجاني تحويلاً مالياً خارجياً قبل ساعات، وحجز تذكرة سفر عاجلة إلى أثينا فجر الغد."
+      }
+    ],
+    "clueLinks": [
+      "عدّل وزن الحاوية عبر حسابه المتصل بشبكة الميناء.",
+      "استخدم الختم الأخضر السريع المعتمد باسمه على البوليصة.",
+      "حجز تذكرة سفر مفاجئة إلى أثينا بعد وصول التحويل."
+    ],
+    "suspects": [
+      {
+        "role": "المخلص الجمركي المعتمد",
+        "relation": "أنهى أوراق الإفراج عن الحاوية",
+        "motive": "تلقى عرضاً مالياً ضخماً من شبكة تهريب دولية",
+        "statement": "كان على الرصيف بجهازه المحمول، يملك الختم الأخضر السريع، وحجز رحلة سفر فجر الغد إلى أثينا.",
+        "qrInfo": "أنهيت أوراق الحاوية على الرصيف بجهازك المحمول والختم الأخضر، ولديك رحلة سفر مبكرة غداً.",
+        "isCulprit": true
+      },
+      {
+        "role": "مشرف الرصيف",
+        "relation": "يراقب تحميل الحاويات على السفينة",
+        "motive": "ديون متراكمة ومشكلات مالية خانقة",
+        "statement": "يملك الختم الأخضر السريع وكان بجوار الحاوية وقت التحميل، وتشاجر مع المفتش لتسريع الإبحار.",
+        "qrInfo": "كنت تتابع تحميل الحاويات على رصيف 9 ومعك الختم الأخضر، ولا تملك صلاحية تعديل أوزان النظام.",
+        "isCulprit": false
+      },
+      {
+        "role": "مهندس الشبكات",
+        "relation": "يدير سيرفر بيانات الميناء",
+        "motive": "غاضب بشدة بعد رفض ترقيته ونقله لوردية الليل",
+        "statement": "كان يفحص نقطة الاتصال على رصيف 9 بجهازه المحمول وقت تعديل الوزن، وينكر أي صلة بالبوليصة.",
+        "qrInfo": "كنت تفحص شبكة الرصيف بجهازك المحمول وقت التحميل، ولا تحمل أي أختام جمركية.",
+        "isCulprit": false
+      },
+      {
+        "role": "تاجر الأجهزة الطبية",
+        "relation": "المالك الرسمي للشحنة",
+        "motive": "شركته تمر بخسائر حادة ويحتاج لسيولة سريعة",
+        "statement": "حضر للرصيف لمتابعة شحنته بنفسه ولديه تذكرة سفر غداً إلى أثينا، لكنه ينكر لمس النظام أو الأختام.",
+        "qrInfo": "حضرت للرصيف لمتابعة شحنة أجهزتك الطبية قبل سفرك غداً إلى أثينا لحضور مؤتمر تجاري.",
+        "isCulprit": false
+      },
+      {
+        "role": "قبطان السفينة",
+        "relation": "المسؤول عن إبحار السفينة وحمولتها",
+        "motive": "أي تأخير في الرسو يكلفه غرامة ضخمة من الشركة المالكة",
+        "statement": "نزل للرصيف وضغط لإنهاء الأوراق سريعاً قبل موعد المد، وكان يحمل حقيبة أوراق السفينة.",
+        "qrInfo": "نزلت للرصيف لمتابعة سرعة تحميل الحاوية الأخيرة قبل موعد الإبحار.",
+        "isCulprit": false
+      },
+      {
+        "role": "سائق الرافعة",
+        "relation": "نقل الحاوية إلى السفينة",
+        "motive": "تم خصم حوافزه وتوقيع جزاء مالي عليه مؤخراً",
+        "statement": "لاحظ أن الحاوية أثقل من المعتاد أثناء رفعها لكنه لم يبلّغ الإدارة وأكمل التحميل.",
+        "qrInfo": "رفعت الحاوية وشعرت بثقلها لكنك التزمت بالأوراق المختومة التي وصلتك.",
+        "isCulprit": false
+      },
+      {
+        "role": "مفتشة الجودة",
+        "relation": "تفحص عينات الأجهزة الطبية قبل الشحن",
+        "motive": "خلاف إداري قديم مع رئيس الجمارك",
+        "statement": "مرّت بجوار الحاوية ووقّعت على تقرير الفحص السريع دون فتح الصناديق الداخلية.",
+        "qrInfo": "وقّعتِ على التقرير السريع بعد مراجعة الفواتير الورقية على الرصيف دون فتح الصناديق.",
+        "isCulprit": false
+      },
+      {
+        "role": "مندوب شركة الشحن",
+        "relation": "ينسق تسليم الحاويات بين المكتب والرصيف",
+        "motive": "ضغط شديد من عملائه لتمرير الشحنة دون تأخير",
+        "statement": "كان يتنقل بين مكتب المخلص والرصيف حاملاً نسخ البوليصة، وشوهد يجري مكالمة متوترة.",
+        "qrInfo": "كنت تنقل الأوراق بين المكتب والرصيف لإنهاء شحن الحاوية قبل الإبحار.",
+        "isCulprit": false
+      }
+    ]
+  },
+  {
+    "id": "CASE-08",
+    "title": "اختراق خوادم البنك الرقمي",
+    "category": "جرائم إلكترونية",
+    "location": "مركز البيانات — القرية الذكية",
+    "victim": {
+      "name": "بنك الأفق الرقمي",
+      "desc": "تم تحويل 12 مليون جنيه إلى محافظ مجهولة خلال 90 ثانية عبر برمجية زُرعت من داخل غرفة الخوادم."
+    },
+    "story": "الخوادم مفصولة تماماً عن الإنترنت، مما يؤكد أن المخترق دخل غرفة الخوادم بنفسه وزرع الأداة أثناء استراحة الغداء.",
+    "clues": [
+      {
+        "title": "الدليل الأول: أسلوب برمجة مميز",
+        "text": "تحليل البرمجية الخبيثة كشف أنها مكتوبة بلغة برمجة متقدمة للأنظمة عالية الأداء لا يتقنها إلا قلة داخل الفريق التقني."
+      },
+      {
+        "title": "الدليل الثاني: بطاقة دخول الصيانة",
+        "text": "سجل الباب الإلكتروني أثبت فتح غرفة الخوادم الساعة 1:05 ظهراً باستخدام بطاقة صيانة داخلية."
+      },
+      {
+        "title": "الدليل الثالث: كابل توصيل أزرق",
+        "text": "عُثر بجوار الخادم رقم 4 على غطاء معدني سقط من كابل توصيل أزرق مميز."
+      }
+    ],
+    "clueLinks": [
+      "يمتلك المهارة البرمجية المتقدمة المطابقة لأسلوب البرمجية الخبيثة.",
+      "دخل غرفة الخوادم الساعة 1:05 ببطاقة الصيانة الخاصة به.",
+      "يستخدم كابل توصيل أزرق مفقود الغطاء المعدني."
+    ],
+    "suspects": [
+      {
+        "role": "مهندس الأمن السيبراني",
+        "relation": "يختبر حماية وثغرات البنك يومياً",
+        "motive": "البنك استولى على أداة حماية ابتكرها دون منحه مكافأة",
+        "statement": "دخل غرفة الخوادم وقت الغداء ببطاقة صيانة لفحص خادم، ويتقن برمجة الأنظمة المتقدمة ومعه كابل أزرق ناقص الغطاء.",
+        "qrInfo": "دخلت غرفة الخوادم وقت الغداء ببطاقة الصيانة لفحص سريع، ومعك كابلك الأزرق المعتاد.",
+        "isCulprit": true
+      },
+      {
+        "role": "مدير مركز البيانات",
+        "relation": "يشرف على تشغيل غرفة الخوادم",
+        "motive": "تعرّض لخسائر فادحة في البورصة ويحتاج لمال عاجل",
+        "statement": "يملك بطاقة الصيانة وشوهد في ممر غرفة الخوادم وقت الغداء، ويقول إنه كان يتفقد حرارة الغرفة فقط.",
+        "qrInfo": "مررت بممر غرفة الخوادم وقت الغداء ببطاقة الصيانة لتفقد التبريد، ولا تكتب أكواد برمجية.",
+        "isCulprit": false
+      },
+      {
+        "role": "مطورة التطبيقات",
+        "relation": "تبرمج تطبيق البنك ولديها خبرة بالأنظمة المتقدمة",
+        "motive": "تم استبعادها من قيادة الفريق لصالح موظف جديد",
+        "statement": "تتقن نفس لغة البرمجة المتقدمة، وشوهدت قرب المصعد المؤدي لمركز البيانات ومعها كابل أزرق سليم.",
+        "qrInfo": "كنتِ قرب المصعد المؤدي لمركز البيانات في استراحة الغداء، ومعكِ كابلك الأزرق السليم.",
+        "isCulprit": false
+      },
+      {
+        "role": "فني التبريد والكهرباء",
+        "relation": "يصون مكيفات غرفة الخوادم",
+        "motive": "إدارة البنك أبلغته بعدم تجديد عقده نهاية الشهر",
+        "statement": "دخل غرفة الخوادم ببطاقة صيانة وقت الغداء ويحمل كابلاً أزرق لشحن هاتفه، لكنه لا يعرف البرمجة.",
+        "qrInfo": "دخلت غرفة الخوادم وقت الغداء ببطاقة الصيانة لتفقد المكيفات، ومعك كابل شحن أزرق.",
+        "isCulprit": false
+      },
+      {
+        "role": "مدير العمليات البنكية",
+        "relation": "يراقب حركة التحويلات الكبرى",
+        "motive": "عليه قروض بنكية متعثرة ومهدد بالمساءلة",
+        "statement": "أوقف تنبيه المراجعة اليدوية قبل الاختراق بعشر دقائق بحجة تحديث روتيني.",
+        "qrInfo": "أوقفت تنبيه المراجعة لدقائق أثناء استراحة الغداء لإنهاء تحديث روتيني في مكتبك.",
+        "isCulprit": false
+      },
+      {
+        "role": "المستشار التقني الخارجي",
+        "relation": "يزور البنك لمراجعة البنية التحتية",
+        "motive": "يرتبط سراً بعقد مع بنك منافس",
+        "statement": "كان موجوداً في الطابق نفسه وقت الغداء يسأل عن مواصفات الخادم رقم 4.",
+        "qrInfo": "كنت في الطابق الأرضي تراجع مواصفات الخوادم قبل اجتماع بعد الظهر.",
+        "isCulprit": false
+      },
+      {
+        "role": "محللة البيانات",
+        "relation": "تعد تقارير حسابات كبار العملاء",
+        "motive": "خلاف حاد مع مديرها بسبب رفض إجازتها ومكافأتها",
+        "statement": "كانت تعمل على جهازها وقت الغداء دون النزول للكافتيريا، وطلبت صلاحية مؤقتة للسجلات صباحاً.",
+        "qrInfo": "بقيتِ على مكتبك وقت الغداء تنهين تقارير العملاء ولم تغادري الطابق.",
+        "isCulprit": false
+      },
+      {
+        "role": "مسؤول أمن المبنى",
+        "relation": "يتحكم في تسليم بطاقات الدخول المؤقتة",
+        "motive": "يمر بأزمة مالية حادة وديون عائلية",
+        "statement": "أغلق تسجيل كاميرا الممر الخلفي لخمس دقائق بدعوى إعادة تشغيل الجهاز.",
+        "qrInfo": "أعدت تشغيل جهاز تسجيل الكاميرات لخمس دقائق وقت الغداء بسبب عطل مفاجئ.",
+        "isCulprit": false
+      }
+    ]
+  },
+  {
+    "id": "CASE-09",
+    "title": "حريق المختبر الكيميائي",
+    "category": "حريق متعمد",
+    "location": "مختبر الدلتا للأبحاث الدوائية",
+    "victim": {
+      "name": "الدكتور حاتم (رئيس الأبحاث)",
+      "desc": "احترقت أوراق وعينات دواء ثوري جديد بالكامل قبل ساعات من تسجيل براءة الاختراع."
+    },
+    "story": "نظام الإطفاء التلقائي كان معطّلاً عمداً، والحريق اشتعل بمادة فوسفورية مؤجّلة التفاعل وُضعت داخل المعمل أثناء وجود الفريق.",
+    "clues": [
+      {
+        "title": "الدليل الأول: إغلاق صمام الإطفاء",
+        "text": "أُغلق صمام المياه الرئيسي في الممر الخلفي باستخدام مفتاح ربط معدني من صندوق الصيانة."
+      },
+      {
+        "title": "الدليل الثاني: مادة الفوسفور المؤجّل",
+        "text": "تجهيز المادة المشتعلة يتطلب خبرة كيميائية وصلاحية فتح خزانة المواد الخطرة."
+      },
+      {
+        "title": "الدليل الثالث: أثر حرق في كمّ المعطف",
+        "text": "عُثر عند باب المعمل على قطعة قماش محترقة من كمّ معطف أبيض يحمل شارة «قسم التركيبات»."
+      }
+    ],
+    "clueLinks": [
+      "شوهد في الممر الخلفي بجوار صمام الإطفاء وصندوق الصيانة.",
+      "يملك الخبرة الكيميائية وصلاحية خزانة المواد الخطرة.",
+      "كمّ معطفه الأبيض الخاص بقسم التركيبات به أثر احتراق مطابق."
+    ],
+    "suspects": [
+      {
+        "role": "باحث قسم التركيبات",
+        "relation": "المساعد الرئيسي للدكتور حاتم",
+        "motive": "د. حاتم رفض إدراج اسمه كمخترع شريك في البراءة",
+        "statement": "يملك صلاحية خزانة الفوسفور، وشوهد في الممر الخلفي، وكمّ معطفه الأبيض الخاص بقسم التركيبات به أثر احتراق.",
+        "qrInfo": "كنت تعمل في قسم التركيبات بمعطفك الأبيض، ومررت بالممر الخلفي قبل الحريق بقليل.",
+        "isCulprit": true
+      },
+      {
+        "role": "رئيسة قسم التحاليل",
+        "relation": "منافسة بحثية للدكتور حاتم داخل المختبر",
+        "motive": "نجاح الدواء الجديد يعني إلغاء تمويل مشروعها بالكامل",
+        "statement": "تملك صلاحية خزانة المواد الخطرة ودخلت المعمل قبل الحريق بعشر دقائق بحجة استعارة عينة.",
+        "qrInfo": "دخلتِ المعمل لاستعارة عينة، وتملكين صلاحية الخزانة وترتدين معطف قسم التحاليل.",
+        "isCulprit": false
+      },
+      {
+        "role": "فني الصيانة",
+        "relation": "المسؤول عن أنابيب المياه ونظام الإطفاء",
+        "motive": "خلاف حاد مع الإدارة بعد خصم بدلات الخطر",
+        "statement": "كان في الممر الخلفي ومعه مفتاح ربط معدني لفحص ضغط المياه، لكنه لا يملك صلاحية خزانة المواد الخطرة.",
+        "qrInfo": "كنت في الممر الخلفي تفحص الأنابيب بمفتاح الربط، ولا تدخل خزانة المواد الكيميائية.",
+        "isCulprit": false
+      },
+      {
+        "role": "طالبة الدكتوراه",
+        "relation": "تتدرب تحت إشراف د. حاتم في قسم التركيبات",
+        "motive": "د. حاتم أخّر مناقشة رسالتها عاماً كاملاً",
+        "statement": "ترتدي معطف قسم التركيبات وكانت آخر من خرج من المعمل، وتقول إنها لم تقترب من خزانة الفوسفور.",
+        "qrInfo": "خرجتِ من معمل قسم التركيبات بمعطفك الأبيض قبل الحريق بدقائق، ولا تملكين مفتاح الخزانة الخطرة.",
+        "isCulprit": false
+      },
+      {
+        "role": "مندوب شركة أدوية منافسة",
+        "relation": "حضر المختبر في زيارة تنسيقية",
+        "motive": "طرح الدواء الجديد سيضرب مبيعات شركته بقوة",
+        "statement": "تجوّل في الممر الخلفي بحجة البحث عن مكتب المدير، وطلب رؤية عينات الدواء الجديد.",
+        "qrInfo": "كنت في زيارة للمختبر وتجولت في الممر الخلفي قبل أن تندلع صافرات الإنذار.",
+        "isCulprit": false
+      },
+      {
+        "role": "مدير المشتريات",
+        "relation": "يورّد المواد الكيميائية للمختبر",
+        "motive": "د. حاتم اكتشف تلاعبه في فواتير المواد الخام",
+        "statement": "صعد إلى طابق المعامل قبل الحريق بربع ساعة وتناقش بحدة مع د. حاتم داخل مكتبه.",
+        "qrInfo": "صعدت لطابق المعامل لمناقشة فواتير المشتريات مع د. حاتم قبل الحريق بربع ساعة.",
+        "isCulprit": false
+      },
+      {
+        "role": "أمين المخزن",
+        "relation": "يسلّم الأدوات والزجاجيات للمعامل",
+        "motive": "تلقى إنذاراً شديداً بسبب عجز في جرد المواد",
+        "statement": "سلّم صندوق زجاجيات لقسم التركيبات قبل الحريق مباشرة، وشوهد يخرج مسرعاً من الممر.",
+        "qrInfo": "سلّمت زجاجيات لقسم التركيبات وخرجت سريعاً قبل انطلاق جرس الحريق.",
+        "isCulprit": false
+      },
+      {
+        "role": "السكرتيرة التنفيذية",
+        "relation": "تحفظ نسخ أوراق براءة الاختراع",
+        "motive": "رفض د. حاتم زيادة راتبها رغم عملها لثلاث سنوات",
+        "statement": "دخلت المعمل لوضع ملف البراءة على المكتب، ونست إغلاق الباب خلفها.",
+        "qrInfo": "وضعتِ ملف البراءة على مكتب د. حاتم داخل المعمل قبل الحريق بوقت قصير.",
+        "isCulprit": false
+      }
+    ]
+  },
+  {
+    "id": "CASE-10",
+    "title": "تسريب صفقة التكنولوجيا",
+    "category": "تجسس صناعي",
+    "location": "برج الابتكار — القاهرة الجديدة",
+    "victim": {
+      "name": "شركة نجم للتقنية",
+      "desc": "تسرّبت خطة المشروع السري وسعر المناقصة للشركة المنافسة قبل إعلان النتيجة بساعات."
+    },
+    "story": "الاجتماع السري لم يحضره سوى 8 أشخاص وصودرت الهواتف عند الباب، مما يثبت أن التسريب تم بجهاز ذكي مخفي وطباعة سريعة بعد الاجتماع.",
+    "clues": [
+      {
+        "title": "الدليل الأول: إشارة بلوتوث خفية",
+        "text": "جهاز الفحص التقط إشارة بلوتوث قصيرة المدى صادرة من نظارة أو ساعة ذكية داخل قاعة الاجتماع."
+      },
+      {
+        "title": "الدليل الثاني: كود طابعة الاستراتيجية",
+        "text": "سجل الطابعة أثبت طباعة صفحة الأسعار فقط الساعة 4:10 عصراً بكود قسم الاستراتيجية."
+      },
+      {
+        "title": "الدليل الثالث: مظروف مقهى الفندق",
+        "text": "شوهد أحد الحاضرين يسلم مظروفاً بنيّاً لشخص غريب في مقهى الفندق المجاور بعد الاجتماع مباشرة."
+      }
+    ],
+    "clueLinks": [
+      "كان يرتدي نظارة ذكية مسجّلة للصوت داخل الاجتماع.",
+      "استخدم كود طابعة قسم الاستراتيجية لطباعة صفحة الأسعار.",
+      "شوهد يسلم المظروف البني في مقهى الفندق المجاور."
+    ],
+    "suspects": [
+      {
+        "role": "محلل الاستراتيجية",
+        "relation": "يعدّ تسعير المناقصات الكبرى",
+        "motive": "الشركة المنافسة عرضت عليه منصباً قيادياً براتب مضاعف",
+        "statement": "يرتدي نظارة ذكية، ويملك كود طابعة قسم الاستراتيجية، وجلس في مقهى الفندق المجاور بعد الاجتماع.",
+        "qrInfo": "حضرت الاجتماع بنظارتك الذكية، وتملك كود طابعة الاستراتيجية، ونزلت لمقهى الفندق بعد الاجتماع.",
+        "isCulprit": true
+      },
+      {
+        "role": "المديرة التقنية",
+        "relation": "قائدة فريق التطوير بالشركة",
+        "motive": "خلاف عميق مع المؤسس حول مستقبل الشركة وبيعها",
+        "statement": "ترتدي ساعة ذكية داخل الاجتماع، وشوهدت تتجه لغرفة الطباعة بعد الخروج لإحضار جدول المواعيد.",
+        "qrInfo": "حضرتِ الاجتماع بساعتكِ الذكية، ومررتِ بغرفة الطباعة ثم عدتِ لمكتبكِ مباشرة.",
+        "isCulprit": false
+      },
+      {
+        "role": "مدير المبيعات",
+        "relation": "يتواصل مباشرة مع العملاء والشركات",
+        "motive": "تقلصت عمولته هذا الربع بعد تغيير سياسة المبيعات",
+        "statement": "نزل لمقهى الفندق المجاور بعد الاجتماع حاملاً مظروفاً بنيّاً يقول إنه عرض أسعار قديم لعميل.",
+        "qrInfo": "نزلت لمقهى الفندق المجاور للقاء عميل ومعك مظروف بني، ولا تملك كود طابعة الاستراتيجية.",
+        "isCulprit": false
+      },
+      {
+        "role": "المستشار القانوني",
+        "relation": "يراجع عقود المناقصة والأسعار",
+        "motive": "لم يحصل على حصته الموعودة من أسهم الشركة",
+        "statement": "يملك كود طابعة الاستراتيجية وطبع عدة أوراق بعد الاجتماع مباشرة، لكنه ينكر طباعة صفحة الأسعار.",
+        "qrInfo": "استخدمت طابعة الاستراتيجية لطباعة مسودة عقد بعد الاجتماع، ولا ترتدي أجهزة ذكية.",
+        "isCulprit": false
+      },
+      {
+        "role": "مصمم الواجهات",
+        "relation": "يجهّز العروض التقديمية للمشروع",
+        "motive": "يشعر بالتهميش بعد نسب تصميماته لفريق آخر",
+        "statement": "بقي في قاعة الاجتماع لدقائق بعد خروج الجميع يجمع شرائح العرض من اللابتوب.",
+        "qrInfo": "بقيت في قاعة الاجتماع لدقائق تجمع ملفات العرض ثم عدت لمكتبك.",
+        "isCulprit": false
+      },
+      {
+        "role": "مديرة الموارد البشرية",
+        "relation": "تحضر الاجتماعات الإدارية العليا",
+        "motive": "علمت بنية الإدارة تقليص قسمها قريباً",
+        "statement": "خرجت من الاجتماع مرتين بحجة الرد على أمر عاجل، ومرت بغرفة الطباعة.",
+        "qrInfo": "خرجتِ من القاعة لدقيقتين ثم عدتِ، ولا ترتدين نظارة أو ساعة ذكية.",
+        "isCulprit": false
+      },
+      {
+        "role": "مهندس البنية السحابية",
+        "relation": "يشرف على ملفات المشروع وخوادمه",
+        "motive": "رُفض طلبه لزيادة الراتب رغم ضغط العمل",
+        "statement": "كان يراجع صلاحيات ملف التسعير قبل الاجتماع مباشرة، وغادر المبنى فور انتهاء الجلسة.",
+        "qrInfo": "راجعت صلاحيات الملف قبل الاجتماع، وغادرت المبنى بعد الجلسة دون المرور بمقهى الفندق.",
+        "isCulprit": false
+      },
+      {
+        "role": "المتدرب المتميز",
+        "relation": "يساعد في تجهيز ملفات العرض",
+        "motive": "يسعى لفرصة سريعة في الشركة المنافسة بأي ثمن",
+        "statement": "حمل مظاريف ورقية من غرفة الطباعة إلى القاعة وكان متوتراً طوال الاجتماع.",
+        "qrInfo": "ساعدت في نقل الملفات قبل الاجتماع، ولا تملك كود طابعة الاستراتيجية.",
+        "isCulprit": false
+      }
+    ]
+  },
+  {
+    "id": "CASE-11",
+    "title": "سقوط نجم المسرح",
+    "category": "تخريب متعمد",
+    "location": "المسرح الكبير — ليلة الافتتاح",
+    "victim": {
+      "name": "الممثل الأول كريم شوقي",
+      "desc": "أُصيب إصابة خطيرة بعد انقطاع حبل الكشاف الضخم وسقوطه على الخشبة قبل رفع الستار بدقائق."
+    },
+    "story": "أثبت الفحص أن الحبل الفولاذي لم ينقطع تلقائياً، بل أُضعف عمداً بمبرد معدني على جسر الإضاءة العلوي قبل العرض بنصف ساعة.",
+    "clues": [
+      {
+        "title": "الدليل الأول: مفتاح سلم الكواليس",
+        "text": "الوصول لجسر الإضاءة العلوي لا يتم إلا عبر سلم الكواليس المقفل بمفتاح الطاقم الفني."
+      },
+      {
+        "title": "الدليل الثاني: برادة حديد على قفاز أسود",
+        "text": "عُثر قرب السلم على أثر شحم وبرادة معدن سقطت من قفاز جلدي أسود."
+      },
+      {
+        "title": "الدليل الثالث: ملاحظة «الليلة ليلتي»",
+        "text": "وُجدت في الكواليس نسخة مشطوبة من مشاهد البطل كُتب على هامشها بخط سريع «الليلة ليلتي»."
+      }
+    ],
+    "clueLinks": [
+      "استعار مفتاح سلم الكواليس وصعد لجسر الإضاءة.",
+      "قفازه الجلدي الأسود كان عليه أثر الشحم وبرادة الحديد.",
+      "هو المستفيد المباشر الذي يحفظ الدور بالكامل وكتب «الليلة ليلتي»."
+    ],
+    "suspects": [
+      {
+        "role": "الممثل البديل",
+        "relation": "يحفظ دور البطولة ويحل محل النجم عند غيابه",
+        "motive": "ظل في ظل كريم لسبع سنوات وأراد انتزاع البطولة أخيراً",
+        "statement": "استعار مفتاح الكواليس بحجة إحضار أغراضه، ويرتدي قفازاً جلدياً أسود عليه برادة خفيفة، ويحفظ الدور كاملاً.",
+        "qrInfo": "كنت في الكواليس تراجع مشاهد البطولة، ومعك مفتاح الكواليس وقفازك الجلدي الأسود.",
+        "isCulprit": true
+      },
+      {
+        "role": "مهندس الإضاءة والديكور",
+        "relation": "يركّب الكشافات على الجسر العلوي",
+        "motive": "كريم أهانه أمام الطاقم وأجبره على تعديل الديكور ثلاث مرات",
+        "statement": "يملك مفتاح سلم الجسر وقفازات بها شحم وبرادة بحكم عمله، وصعد للجسر قبل العرض بساعة.",
+        "qrInfo": "صعدت لجسر الإضاءة قبل العرض لفحص الكشافات بقفازاتك السوداء، ولا شأن لك بنص المسرحية.",
+        "isCulprit": false
+      },
+      {
+        "role": "المخرجة المسرحية",
+        "relation": "تدير العرض وتختلف فنياً مع البطل",
+        "motive": "كريم يتدخل في رؤيتها ويهدد بوقف العرض",
+        "statement": "تملك مفتاح الكواليس، وتشاجرت مع كريم قبل رفع الستار بعشرين دقيقة قرب سلم الجسر.",
+        "qrInfo": "تحدثتِ بحدة مع كريم في الكواليس قبل العرض ومعكِ مفتاح الطاقم، ثم دخلتِ كابينة الصوت.",
+        "isCulprit": false
+      },
+      {
+        "role": "المنتج المنفذ",
+        "relation": "يموّل المسرحية بالكامل",
+        "motive": "المبيعات ضعيفة وتوقف العرض يمنحه تعويض تأمين ضخماً",
+        "statement": "كان يتجول في الكواليس قرب السلم يتفقد التجهيزات، وسأل الفنيين عن وزن الكشاف الرئيسي.",
+        "qrInfo": "كنت في الكواليس تتابع التجهيزات قبل الافتتاح ولم تصعد الجسر العلوي.",
+        "isCulprit": false
+      },
+      {
+        "role": "بطلة العرض",
+        "relation": "تشارك كريم المشاهد الرئيسية",
+        "motive": "خلاف شخصي قديم واستحواذ كريم على معظم الأضواء",
+        "statement": "ترتدي قفازاً أسود ضمن زي العرض، وخرجت من غرفة الملابس لدقائق قبل السقوط مباشرة.",
+        "qrInfo": "خرجتِ من غرفة الملابس لثوانٍ مرتدية زي العرض والقفاز الأسود لتجربة الإضاءة.",
+        "isCulprit": false
+      },
+      {
+        "role": "مؤلف المسرحية",
+        "relation": "كتب النص الأصلي للعرض",
+        "motive": "كريم حذف أهم مشاهده وغيّر الحوار دون إذنه",
+        "statement": "دخل الكواليس بنسخة مشطوبة من النص يحتج على التعديلات، وغادر غاضباً قبل رفع الستار.",
+        "qrInfo": "دخلت الكواليس ومعك نسخة مشطوبة من النص تناقش تعديلات كريم قبل العرض.",
+        "isCulprit": false
+      },
+      {
+        "role": "مصممة الأزياء",
+        "relation": "تجهّز ملابس الممثلين",
+        "motive": "كريم مزّق زيّه غضباً في البروفة الأخيرة وأهانها",
+        "statement": "كانت في ممر الكواليس قرب السلم تحمل حقيبة أدوات ومقصات معدنية قبل الحادث.",
+        "qrInfo": "كنتِ في ممر الكواليس تصلحين ملابس الممثلين قبل رفع الستار.",
+        "isCulprit": false
+      },
+      {
+        "role": "عازف الكمان الرئيسي",
+        "relation": "يقود العزف في المسرحية",
+        "motive": "خلاف حاد مع كريم حول توقيت الموسيقى والإنارة",
+        "statement": "صعد إلى الكواليس قبل العرض يطلب تعديل إضاءة المسرح، وعاد سريعاً لحفرة الأوركسترا.",
+        "qrInfo": "مررت بالكواليس لطلب تعديل إضاءة الموسيقى ثم عدت فوراً لحفرة الأوركسترا.",
+        "isCulprit": false
+      }
+    ]
+  },
+  {
+    "id": "CASE-12",
+    "title": "وصية الملياردير المفقودة",
+    "category": "احتيال",
+    "location": "مكتب التوثيق العائلي — المعادي",
+    "victim": {
+      "name": "عائلة الراحل فؤاد بيه",
+      "desc": "اختفت الوصية الأصلية التي توزع الثروة بالتساوي، وظهرت وصية بديلة تمنح 80% لصندوق غامض."
+    },
+    "story": "الوصية كانت داخل ظرف مختوم بالشمع الأحمر في مكتب التوثيق، واستُبدلت صباح اليوم أثناء تجمع أفراد العائلة والمستشارين قبل فتح الظرف.",
+    "clues": [
+      {
+        "title": "الدليل الأول: شمع ختم أحمر مقلّد",
+        "text": "الفحص أظهر أن ختم الظرف أُعيد لصقه بشمع أحمر مقلّد، ووُجدت بقايا نفس الشمع في حقيبة أو درج أحد الحاضرين."
+      },
+      {
+        "title": "الدليل الثاني: الورق القطني الفرنسي",
+        "text": "الوصية البديلة مطبوعة على ورق قطني فرنسي نادر يُستخدم في الشهادات العقارية والبنكية الفاخرة."
+      },
+      {
+        "title": "الدليل الثالث: رقم الصندوق الدولي",
+        "text": "التحريات أثبتت وجود مكالمة صادرة صباح اليوم من هاتف أحد الحاضرين إلى الرقم المسجّل للصندوق الغامض."
+      }
+    ],
+    "clueLinks": [
+      "وُجدت بقايا الشمع الأحمر المقلّد في حقيبته الجلدية.",
+      "يستخدم الورق القطني الفرنسي النادر في عقوده العقارية.",
+      "اتصل صباح اليوم بنفس الرقم الدولي المسجّل للصندوق الغامض."
+    ],
+    "suspects": [
+      {
+        "role": "مدير أملاك العائلة",
+        "relation": "يدير عقارات وأرصدة الراحل منذ سنوات",
+        "motive": "الوصية الأصلية كانت ستنهي وصايته وتكشف تلاعبه بالأرصدة",
+        "statement": "دخل المكتب مبكراً بحقيبته الجلدية، ويستخدم الورق القطني الفرنسي في العقود، وأجرى مكالمة دولية صباح اليوم.",
+        "qrInfo": "حضرت مبكراً لمكتب التوثيق ومعك أوراقك العقارية المطبوعة على الورق القطني وأجريت مكالمة دولية صباحاً.",
+        "isCulprit": true
+      },
+      {
+        "role": "كاتبة التوثيق",
+        "relation": "تحتفظ بملفات الوصايا وأختام الشمع",
+        "motive": "تمر بأزمة مالية عائلية طارئة وتبحث عن مخرج",
+        "statement": "تملك أختام الشمع الأحمر وكانت وحدها مع الظرف لعشر دقائق صباحاً، لكنها لا تستخدم الورق القطني.",
+        "qrInfo": "رتّبتِ ملفات الوصية داخل المكتب صباحاً قبل وصول العائلة، ومعكِ أدوات التوثيق والشمع.",
+        "isCulprit": false
+      },
+      {
+        "role": "ابن الأخ الأكبر",
+        "relation": "أحد الورثة الرئيسيين",
+        "motive": "يرى أنه أحق بنصيب أكبر من باقي إخوته",
+        "statement": "وصل قبل الجلسة بنصف ساعة ودخل غرفة الملفات بحجة شرب الماء، وأجرى مكالمة دولية مع محامٍ بالخارج.",
+        "qrInfo": "وصلت مبكراً وأجريت مكالمة دولية في الممر قبل بدء الجلسة، ولا تحمل أوراقاً قطنية.",
+        "isCulprit": false
+      },
+      {
+        "role": "مدير فرع البنك",
+        "relation": "يدير حسابات الراحل المصرفية",
+        "motive": "يريد إبقاء الأرصدة الضخمة داخل بنكه بأي طريقة",
+        "statement": "يحمل ملفات مطبوعة على الورق القطني الفرنسي الفاخر، وطلب الاطلاع على الظرف قبل الجلسة.",
+        "qrInfo": "حضرت ومعك كشوفات البنك المطبوعة على الورق القطني الفرنسي، وتفقدت الظرف من الخارج.",
+        "isCulprit": false
+      },
+      {
+        "role": "الممرضة الخاصة",
+        "relation": "رافقت الراحل في أيامه الأخيرة",
+        "motive": "وعدها الراحل بمكافأة كبيرة ولم تُذكر في المسودة القديمة",
+        "statement": "حضرت المكتب تحمل مظروفاً صغيراً، وشوهدت تتحدث بهمس مع كاتبة التوثيق قبل الجلسة.",
+        "qrInfo": "حضرتِ المكتب ومعكِ تقارير طبية قديمة وتحدثتِ مع كاتبة التوثيق قبل الجلسة.",
+        "isCulprit": false
+      },
+      {
+        "role": "الشريك القديم",
+        "relation": "أسس أول شركة مع الراحل",
+        "motive": "يدّعي أن له حصة غير موثقة في التركة",
+        "statement": "دخل المكتب غاضباً وطالب بمراجعة الأوراق قبل حضور المحامين، وبقي في الصالة المجاورة.",
+        "qrInfo": "وصلت قبل الجلسة وطالبت بمراجعة أوراق الشراكة القديمة في الصالة المجاورة.",
+        "isCulprit": false
+      },
+      {
+        "role": "المستشارة الضريبية",
+        "relation": "تراجع ملفات ضرائب التركة",
+        "motive": "تخشى انكشاف خطأ محاسبي جسيم ارتكبته العام الماضي",
+        "statement": "راجعت ملفات التركة داخل المكتب صباحاً بحقيبة أوراق ثقيلة، وخرجت قبل الجلسة بدقائق ثم عادت.",
+        "qrInfo": "راجعتِ ملفات الضرائب داخل المكتب صباحاً ثم خرجتِ لإجراء اتصال وعدتِ للجلسة.",
+        "isCulprit": false
+      },
+      {
+        "role": "أمين المكتبة الخاصة",
+        "relation": "يرتّب أوراق ومقتنيات الراحل",
+        "motive": "أراد بيع مخطوطات نادرة من مكتبة القصر قبل جرد التركة",
+        "statement": "هو من أحضر صندوق أوراق الراحل إلى مكتب التوثيق صباح اليوم، وتأخر في الطريق نصف ساعة.",
+        "qrInfo": "أحضرت صندوق أوراق الراحل من القصر إلى مكتب التوثيق صباح اليوم.",
+        "isCulprit": false
+      }
+    ]
+  }
+];
+
+      /* 4. STATE & STORAGE */
+      const STORE_KEY = 'mafioso_v2_release_state';
+      function loadStore() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
+      }
+      function saveStore(obj) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(obj)); } catch (e) {}
+      }
+
+      const saved = loadStore();
+      const state = {
+        playerCount: Math.min(8, Math.max(3, saved.playerCount || 4)),
+        customNames: Array.isArray(saved.customNames) ? saved.customNames : [],
+        mode: saved.mode === 'qr' ? 'qr' : 'pass',
+        playedIds: Array.isArray(saved.playedIds) ? saved.playedIds : [],
+        scores: saved.scores || {},
+        aiCases: Array.isArray(saved.aiCases) ? saved.aiCases : [],
+        aiApiKey: saved.aiApiKey || '',
+
+        currentCase: null,
+        players: [], // { idx, name, suspect, isMafioso, eliminated, scanned, mark, color }
+        round: 1,
+        maxRounds: 3,
+        passIdx: 0,
+        activeVoterIdx: 0,
+        votes: {},
+        pendingChoice: null,
+        lastEliminatedIdx: -1,
+        gameOutcome: null, // 'caught' | 'escaped' | null
+        timerMins: 3,
+        timerLeft: 180,
+        timerRunning: false,
+        timerId: null,
+        activeQrIdx: null,
+        activeSusIdx: null
+      };
+
+      function persist() {
+        saveStore({
+          playerCount: state.playerCount,
+          customNames: state.customNames,
+          mode: state.mode,
+          playedIds: state.playedIds,
+          scores: state.scores,
+          aiCases: state.aiCases.slice(0, 10),
+          aiApiKey: state.aiApiKey
+        });
+      }
+
+      const $ = (id) => document.getElementById(id);
+      let toastT = null;
+      function showToast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+      function showScreen(id) {
+        document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+        $(id).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function renderSegs(el, total, cur) {
+        el.innerHTML = '';
+        for (let i = 1; i <= total; i++) {
+          const tag = document.createElement('i');
+          if (i < cur) tag.className = 'done';
+          else if (i === cur) tag.className = 'on';
+          el.appendChild(tag);
+        }
+      }
+      function allCases() { return state.aiCases.concat(HANDCRAFTED_CASES); }
+      function activePlayers() { return state.players.filter((p) => !p.eliminated); }
+
+      /* 5. HOME SCREEN */
+      function renderHome() {
+        $('statPlayed').textContent = String(state.playedIds.length);
+        $('statTotalCases').textContent = String(allCases().length);
+        $('playerCountBadge').textContent = state.playerCount + ' لاعبين';
+
+        const cp = $('countPills'); cp.innerHTML = '';
+        for (let n = 3; n <= 8; n++) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'pill' + (state.playerCount === n ? ' on' : '');
+          b.textContent = String(n);
+          b.addEventListener('click', () => { SoundFX.click(); state.playerCount = n; persist(); renderHome(); });
+          cp.appendChild(b);
+        }
+
+        const inpBox = $('playersInputs'); inpBox.innerHTML = '';
+        for (let i = 0; i < state.playerCount; i++) {
+          const w = document.createElement('div'); w.className = 'input-wrap';
+          const num = document.createElement('span'); num.className = 'input-num'; num.textContent = String(i + 1);
+          const inp = document.createElement('input');
+          inp.type = 'text'; inp.className = 'text-input'; inp.maxLength = 18;
+          inp.placeholder = DEFAULT_NAMES[i]; inp.value = state.customNames[i] || '';
+          inp.addEventListener('input', (e) => { state.customNames[i] = e.target.value; persist(); });
+          w.appendChild(num); w.appendChild(inp); inpBox.appendChild(w);
+        }
+
+        $('modePassBtn').classList.toggle('on', state.mode === 'pass');
+        $('modeQrBtn').classList.toggle('on', state.mode === 'qr');
+      }
+
+      /* 6. LIBRARY */
+      function renderLibrary() {
+        const list = $('casesList'); list.innerHTML = '';
+        const cases = allCases();
+        $('libCountBadge').textContent = cases.length + ' قضية';
+        cases.forEach((c) => {
+          const played = state.playedIds.includes(c.id);
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'case-item' + (played ? ' played' : '');
+          btn.innerHTML = `
+            <div class="flex-between">
+              <strong style="font-size:1rem;">${c.title}</strong>
+              <div style="display:flex;gap:5px;">
+                ${c.isAi ? '<span class="badge sky">ذكاء اصطناعي</span>' : ''}
+                <span class="badge crimson">${c.category}</span>
+                ${played ? '<span class="badge emerald">ملعوبة ✓</span>' : ''}
+              </div>
+            </div>
+            <div class="tiny">${c.story}</div>
+            <div class="tiny" style="color:var(--amber);">المكان: ${c.location} · الضحية: ${c.victim.name}</div>
+          `;
+          btn.addEventListener('click', () => { SoundFX.click(); startSession(c); });
+          list.appendChild(btn);
+        });
+      }
+
+      /* 7. START GAME SESSION */
+      function startSession(caseObj) {
+        stopTimer();
+        const names = [];
+        for (let i = 0; i < state.playerCount; i++) names.push((state.customNames[i] || '').trim() || DEFAULT_NAMES[i]);
+
+        const culprit = caseObj.suspects.find((s) => s.isCulprit) || caseObj.suspects[0];
+        const innocents = shuffle(caseObj.suspects.filter((s) => s !== culprit)).slice(0, names.length - 1);
+        const roles = shuffle([culprit].concat(innocents));
+        const cols = shuffle(COLORS);
+
+        state.currentCase = caseObj;
+        state.players = names.map((name, idx) => ({
+          idx, name, suspect: roles[idx], isMafioso: roles[idx] === culprit,
+          eliminated: false, scanned: false, mark: null, color: cols[idx % cols.length]
+        }));
+        state.round = 1;
+        state.maxRounds = Math.min(3, caseObj.clues.length);
+        state.passIdx = 0;
+        state.votes = {};
+        state.pendingChoice = null;
+        state.gameOutcome = null;
+        state.timerLeft = state.timerMins * 60;
+
+        renderRolesScreen();
+        showScreen('screenRoles');
+      }
+
+      /* 8. ROLE DISTRIBUTION (Clean QR & Secret Card: Name + Role + Where they were / What they had ONLY!) */
+      function buildQrPayload(p) {
+        const roleTag = p.isMafioso ? 'أنت المافيوسو' : 'أنت بريء';
+        return `${roleTag} يا ${p.name}. وظيفتك: ${p.suspect.role}. ${p.suspect.qrInfo || p.suspect.statement}`;
+      }
+
+      function renderRolesScreen() {
+        const c = state.currentCase;
+        $('roleCaseCat').textContent = c.isAi ? `${c.category} · مولّدة بالذكاء الاصطناعي` : c.category;
+        $('roleCaseTitle').textContent = c.title;
+        $('roleCaseMeta').textContent = `الضحية: ${c.victim.name} — ${c.location}`;
+
+        if (state.mode === 'pass') {
+          $('passPanel').style.display = 'block';
+          $('qrPanel').style.display = 'none';
+          renderPassStep();
+        } else {
+          $('passPanel').style.display = 'none';
+          $('qrPanel').style.display = 'block';
+          renderQrGrid();
+        }
+      }
+
+      function renderPassStep() {
+        const p = state.players[state.passIdx];
+        $('passProgress').textContent = `${state.passIdx + 1} / ${state.players.length}`;
+        $('passPlayerName').textContent = p.name;
+        $('passLocked').style.display = 'block';
+        $('passRevealed').style.display = 'none';
+        $('holdCircle').style.strokeDashoffset = '490';
+      }
+
+      function revealPassCard() {
+        SoundFX.reveal();
+        const p = state.players[state.passIdx];
+        const box = $('passSecretBox');
+        box.className = 'card ' + (p.isMafioso ? 'crimson' : 'emerald');
+        box.innerHTML = `
+          <div style="font-size:1.3rem;font-weight:900;color:${p.isMafioso ? '#fda4af' : '#6ee7b7'};margin-bottom:8px;">
+            ${p.isMafioso ? 'أنت المافيوسو 🔴' : 'أنت بريء 🟢'}
+          </div>
+          <div class="stack-sm" style="font-size:0.9rem;">
+            <div><strong style="color:var(--amber);">الاسم والوظيفة:</strong> ${p.name} — ${p.suspect.role}</div>
+            <div><strong style="color:var(--amber);">موقفك وقت الجريمة:</strong> ${p.suspect.qrInfo || p.suspect.statement}</div>
+          </div>
+        `;
+        const isLast = state.passIdx === state.players.length - 1;
+        $('btnNextPass').textContent = isLast ? 'أخفِ البطاقة وابدأ الجولة الأولى' : `أخفِ البطاقة ومرّر إلى ${state.players[state.passIdx + 1].name}`;
+        $('passLocked').style.display = 'none';
+        $('passRevealed').style.display = 'block';
+      }
+
+      let holdRaf = null, holdStart = 0;
+      function startHold(e) {
+        e.preventDefault();
+        $('holdBtn').classList.add('holding');
+        holdStart = performance.now();
+        function step(now) {
+          const pct = Math.min(1, (now - holdStart) / 600);
+          $('holdCircle').style.strokeDashoffset = String(490 * (1 - pct));
+          if (pct >= 1) { $('holdBtn').classList.remove('holding'); holdRaf = null; revealPassCard(); return; }
+          holdRaf = requestAnimationFrame(step);
+        }
+        holdRaf = requestAnimationFrame(step);
+      }
+      function cancelHold() {
+        if (holdRaf) cancelAnimationFrame(holdRaf); holdRaf = null;
+        $('holdBtn').classList.remove('holding'); $('holdCircle').style.strokeDashoffset = '490';
+      }
+
+      function renderQrGrid() {
+        const done = state.players.filter((p) => p.scanned).length;
+        $('qrProgress').textContent = `${done} / ${state.players.length} تم المسح`;
+        const grid = $('qrGrid'); grid.innerHTML = '';
+        state.players.forEach((p, idx) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'qr-btn' + (p.scanned ? ' scanned' : '');
+          b.innerHTML = `
+            <div style="text-align:right;">
+              <strong style="display:block;font-size:0.94rem;">${p.name}</strong>
+              <span class="tiny">${p.scanned ? 'تم المسح ✓' : 'إظهار الكود'}</span>
+            </div>
+            <span>${p.scanned ? '✅' : '📷'}</span>
+          `;
+          b.addEventListener('click', () => {
+            SoundFX.click(); state.activeQrIdx = idx;
+            const payload = buildQrPayload(p);
+            const qr = createQr(payload);
+            $('modalQrTitle').textContent = `كود ${p.name} السري`;
+            $('modalQrMeta').textContent = `QR v${qr.typeNumber}`;
+            $('modalQrSvg').innerHTML = qr.svg;
+            $('modalQr').classList.add('open');
+          });
+          grid.appendChild(b);
+        });
+      }
+
+      /* 9. INVESTIGATION ROOM (Multi-Round) */
+      function enterRound() {
+        stopTimer();
+        state.timerLeft = state.timerMins * 60;
+        state.votes = {};
+        state.pendingChoice = null;
+        SoundFX.clue();
+        renderInvestigation();
+        showScreen('screenInvestigation');
+      }
+
+      function updateTimerUI() {
+        const m = Math.floor(state.timerLeft / 60), s = state.timerLeft % 60;
+        $('timerDisplay').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        $('btnTimerToggle').textContent = state.timerRunning ? 'إيقاف' : 'ابدأ';
+        $('timerBar').classList.toggle('urgent', state.timerRunning && state.timerLeft <= 20 && state.timerLeft > 0);
+      }
+      function stopTimer() { clearInterval(state.timerId); state.timerId = null; state.timerRunning = false; updateTimerUI(); }
+
+      function renderInvestigation() {
+        const c = state.currentCase;
+        const alive = activePlayers();
+        renderSegs($('invSegs'), state.maxRounds, state.round);
+        $('invCaseCat').textContent = c.category;
+        $('invRoundBadge').textContent = `الجولة ${state.round} من ${state.maxRounds}`;
+        $('invAliveBadge').textContent = `${alive.length} لاعبين في التحقيق`;
+        $('invCaseTitle').textContent = c.title;
+        $('invCaseStory').textContent = c.story;
+        $('invVictimName').textContent = c.victim.name;
+        $('invVictimDesc').textContent = c.victim.desc;
+
+        // Progressive Clues (Round 1 -> Clue 1, Round 2 -> Clues 1..2, Round 3 -> Clues 1..3)
+        const cl = $('cluesList'); cl.innerHTML = '';
+        c.clues.forEach((clue, i) => {
+          if (i < state.round) {
+            const d = document.createElement('div'); d.className = 'clue-card';
+            d.innerHTML = `<div style="font-weight:800;color:var(--amber);font-size:0.86rem;">${clue.title}</div><div style="font-size:0.88rem;margin-top:3px;">${clue.text}</div>`;
+            cl.appendChild(d);
+          } else {
+            const d = document.createElement('div'); d.className = 'clue-locked';
+            d.innerHTML = `<span>الدليل رقم ${i + 1} — يُكشف في الجولة ${i + 1}</span><span>🔒</span>`;
+            cl.appendChild(d);
+          }
+        });
+
+        // Public Board: ALL players with their Role, Motive, and Statement (eliminated players clearly marked!)
+        const grid = $('suspectsGrid'); grid.innerHTML = '';
+        state.players.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'suspect-card' +
+            (p.eliminated ? ' eliminated' : p.mark === 'sus' ? ' marked-sus' : p.mark === 'clr' ? ' marked-clr' : '');
+          const tag = p.eliminated
+            ? '<span class="badge emerald">خارج اللعبة (بريء)</span>'
+            : p.mark === 'sus' ? '<span class="badge crimson">مشتبه به</span>'
+            : p.mark === 'clr' ? '<span class="badge emerald">مستبعد</span>' : '';
+          btn.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="avatar" style="background:${p.color.bg};color:${p.color.fg};">${p.name.slice(0, 1)}</div>
+              <div style="min-width:0;flex:1;">
+                <strong style="display:block;font-size:0.92rem;">${p.name}</strong>
+                <span class="tiny">${p.suspect.role}</span>
+              </div>
+              ${tag}
+            </div>
+            <div class="tiny" style="color:#fda4af;"><strong>الدافع:</strong> ${p.suspect.motive}</div>
+            <div class="tiny">${p.suspect.statement}</div>
+          `;
+          btn.addEventListener('click', () => {
+            SoundFX.click(); state.activeSusIdx = idx;
+            $('modSusPlayer').textContent = p.name + (p.eliminated ? ' (مستبعد — بريء)' : '');
+            $('modSusRole').textContent = p.suspect.role;
+            $('modSusRel').textContent = p.suspect.relation;
+            $('modSusMotive').textContent = p.suspect.motive;
+            $('modSusStatement').textContent = p.suspect.statement;
+            $('modSusActions').style.display = p.eliminated ? 'none' : 'flex';
+            $('modalSuspect').classList.add('open');
+          });
+          grid.appendChild(btn);
+        });
+        updateTimerUI();
+      }
+
+      /* 10. MULTI-ROUND ELIMINATION VOTING (Only Active Players Vote & Are Voted On!) */
+      function enterVoting() {
+        stopTimer();
+        const alive = activePlayers();
+        state.votes = {};
+        state.pendingChoice = null;
+        state.activeVoterIdx = alive[0].idx;
+        renderVoting();
+        showScreen('screenVote');
+      }
+
+      function renderVoting() {
+        const alive = activePlayers();
+        const votedCount = alive.filter((p) => state.votes[p.idx] !== undefined).length;
+        const allVoted = votedCount >= alive.length;
+
+        renderSegs($('voteSegs'), state.maxRounds, state.round);
+        $('voteRoundLabel').textContent = `تصويت الجولة ${state.round} من ${state.maxRounds}`;
+        $('voteProgress').textContent = `${votedCount} / ${alive.length} صوّتوا`;
+        $('btnResolveRound').disabled = !allVoted;
+        $('btnResolveRound').textContent = allVoted ? 'ابدأ العد التنازلي وكشف هوية المُستبعد' : `بانتظار تصويت الباقين (${votedCount}/${alive.length})`;
+
+        const strip = $('voterStrip'); strip.innerHTML = '';
+        state.players.forEach((p) => {
+          const chip = document.createElement('span');
+          if (p.eliminated) {
+            chip.className = 'voter-chip out';
+            chip.textContent = `${p.name} (خارج)`;
+          } else {
+            const has = state.votes[p.idx] !== undefined;
+            chip.className = 'voter-chip' + (!allVoted && p.idx === state.activeVoterIdx ? ' current' : '') + (has ? ' voted' : '');
+            chip.textContent = p.name + (has ? ' 🔒' : '');
+          }
+          strip.appendChild(chip);
+        });
+
+        if (allVoted) {
+          $('activeVoterCard').style.display = 'none';
+          $('votesDoneCard').style.display = 'block';
+          return;
+        }
+        $('activeVoterCard').style.display = 'block';
+        $('votesDoneCard').style.display = 'none';
+
+        const voter = state.players[state.activeVoterIdx];
+        $('currentVoterName').textContent = `${voter.name} (${voter.suspect.role})`;
+
+        const opts = $('voteOptions'); opts.innerHTML = '';
+        alive.forEach((target) => {
+          if (target.idx === voter.idx) return; // Can't vote for self
+          const sel = state.pendingChoice === target.idx;
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'vote-option' + (sel ? ' selected' : '');
+          b.innerHTML = `
+            <div>
+              <strong style="display:block;font-size:0.95rem;">${target.name}</strong>
+              <span class="tiny">${target.suspect.role}</span>
+            </div>
+            <span class="badge ${sel ? 'crimson' : ''}">${sel ? 'مُختار ✓' : 'اتهام'}</span>
+          `;
+          b.addEventListener('click', () => { SoundFX.click(); state.pendingChoice = target.idx; renderVoting(); });
+          opts.appendChild(b);
+        });
+
+        $('btnConfirmVote').textContent = `تأكيد صوت ${voter.name} نهائياً`;
+        $('btnConfirmVote').disabled = state.pendingChoice === null;
+      }
+
+      /* 11. RESOLVE ROUND + ELIMINATE VOTED PLAYER + CHECK WIN CONDITION */
+      function startCountdownAndResolve() {
+        const ov = $('countdownOverlay'), num = $('countdownNum'), txt = $('countdownText');
+        let step = 3;
+        const showStep = (n) => {
+          num.textContent = String(n);
+          txt.textContent = n === 3 ? 'تم قفل كل الأصوات...' : n === 2 ? 'اللاعب المُستبعد هو...' : 'هل هو المافيوسو أم بريء؟';
+          SoundFX.count(n);
+        };
+        ov.classList.add('open');
+        showStep(step);
+        const iv = setInterval(() => {
+          step--;
+          if (step > 0) showStep(step);
+          else {
+            clearInterval(iv);
+            ov.classList.remove('open');
+            resolveRoundElimination();
+          }
+        }, 850);
+      }
+
+      function resolveRoundElimination() {
+        SoundFX.verdict();
+        const alive = activePlayers();
+        const counts = {};
+        alive.forEach((p) => { counts[p.idx] = 0; });
+        Object.values(state.votes).forEach((tIdx) => { if (counts[tIdx] !== undefined) counts[tIdx]++; });
+
+        let maxVotes = -1;
+        Object.values(counts).forEach((c) => { if (c > maxVotes) maxVotes = c; });
+        const topCandidates = Object.keys(counts).map(Number).filter((idx) => counts[idx] === maxVotes);
+        const eliminatedIdx = topCandidates[Math.floor(Math.random() * topCandidates.length)];
+
+        const eliminatedPlayer = state.players[eliminatedIdx];
+        eliminatedPlayer.eliminated = true;
+        state.lastEliminatedIdx = eliminatedIdx;
+
+        // Award +1 to every active innocent who voted for the real Mafioso in this round
+        const culprit = state.players.find((p) => p.isMafioso);
+        alive.forEach((p) => {
+          if (!p.isMafioso && state.votes[p.idx] === culprit.idx) {
+            state.scores[p.name] = (state.scores[p.name] || 0) + 1;
+          }
+        });
+
+        const remainingAlive = activePlayers();
+        let outcome = null;
+        if (eliminatedPlayer.isMafioso) {
+          outcome = 'caught';
+        } else if (remainingAlive.length <= 2 || state.round >= state.maxRounds) {
+          outcome = 'escaped';
+          state.scores[culprit.name] = (state.scores[culprit.name] || 0) + 3;
+        }
+        state.gameOutcome = outcome;
+        persist();
+
+        renderTruthScreen(eliminatedPlayer, topCandidates.length > 1);
+        showScreen('screenTruth');
+      }
+
+      function renderTruthScreen(elim, wasTie) {
+        renderSegs($('truthSegs'), state.maxRounds, state.round);
+        $('truthRoundBadge').textContent = `نتيجة الجولة ${state.round}`;
+        $('truthName').textContent = elim.name;
+        $('truthRole').textContent = elim.suspect.role;
+
+        const ring = $('truthRing'), btn = $('btnTruthNext');
+        if (elim.isMafioso) {
+          ring.className = 'truth-ring guilty';
+          $('truthEmoji').textContent = '🕶️';
+          $('truthVerdictTitle').textContent = 'هو المافيوسو! تم القبض عليه!';
+          $('truthVerdictTitle').style.color = '#fda4af';
+          $('truthVerdictSub').textContent = `أحسنت يا فريق التحقيق! تم استبعاد المافيوسو الحقيقي (${elim.name}) وإغلاق القضية بنجاح.`;
+          btn.textContent = 'عرض التقرير النهائي وتفسير الأدلة';
+        } else if (state.gameOutcome === 'escaped') {
+          ring.className = 'truth-ring innocent';
+          $('truthEmoji').textContent = '🛡️';
+          $('truthVerdictTitle').textContent = 'كان بريئاً — والمافيوسو أفلت!';
+          $('truthVerdictTitle').style.color = '#fda4af';
+          $('truthVerdictSub').textContent = `تم استبعاد ${elim.name} وهو بريء، ولم يتبقَّ عدد كافٍ من الجولات أو المحققين للإمساك بالمافيوسو.`;
+          btn.textContent = 'كشف هوية المافيوسو الحقيقي';
+        } else {
+          ring.className = 'truth-ring innocent';
+          $('truthEmoji').textContent = '🛡️';
+          $('truthVerdictTitle').textContent = 'كان بريئاً! تم استبعاده من اللعبة';
+          $('truthVerdictTitle').style.color = '#6ee7b7';
+          $('truthVerdictSub').textContent = `${elim.name} بريء وخرج من الجولات القادمة. المافيوسو لا يزال بين المتبقين (${activePlayers().length} لاعبين) — استعدوا للجولة ${state.round + 1} ودليل جديد!`;
+          btn.textContent = `الانتقال للجولة ${state.round + 1} وكشف الدليل التالي`;
+        }
+
+        const list = $('truthVotesList'); list.innerHTML = '';
+        Object.entries(state.votes).forEach(([vIdx, tIdx]) => {
+          const voter = state.players[Number(vIdx)], target = state.players[Number(tIdx)];
+          const row = document.createElement('div');
+          row.className = 'flex-between';
+          row.style.cssText = 'padding:9px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--line);font-size:0.86rem;';
+          row.innerHTML = `<span><strong>${voter.name}</strong> صوّت ضد <strong>${target.name}</strong></span>`;
+          list.appendChild(row);
+        });
+        if (wasTie) {
+          const note = document.createElement('p'); note.className = 'tiny';
+          note.textContent = 'ملاحظة: حدث تعادل في الأصوات فتم حسم الاستبعاد عشوائياً بين المتعادلين.';
+          list.appendChild(note);
+        }
+      }
+
+      /* 12. FINAL REPORT */
+      function showFinalReport() {
+        const c = state.currentCase;
+        const culprit = state.players.find((p) => p.isMafioso);
+        if (!state.playedIds.includes(c.id)) { state.playedIds.push(c.id); persist(); }
+
+        $('finalBadge').textContent = state.gameOutcome === 'caught' ? 'فوز المحققين 🏆' : 'فوز المافيوسو 🕶️';
+        $('finalCulpritName').textContent = culprit.name;
+        $('finalCulpritRole').textContent = culprit.suspect.role;
+        $('finalCulpritMotive').textContent = `الدافع: ${culprit.suspect.motive}`;
+
+        const cl = $('finalCluesList'); cl.innerHTML = '';
+        c.clues.forEach((clue, i) => {
+          const d = document.createElement('div'); d.className = 'clue-card';
+          d.innerHTML = `<strong style="color:var(--amber);font-size:0.84rem;">${clue.title}</strong><div style="font-size:0.86rem;margin-top:3px;">${c.clueLinks[i] || clue.text}</div>`;
+          cl.appendChild(d);
+        });
+
+        renderScoresInto($('finalScoresList'));
+        renderHome();
+        showScreen('screenFinal');
+      }
+
+      function renderScoresInto(container) {
+        container.innerHTML = '';
+        const rows = Object.entries(state.scores).sort((a, b) => b[1] - a[1]);
+        if (!rows.length) { container.innerHTML = '<p class="tiny" style="text-align:center;">لا توجد نقاط مسجلة بعد.</p>'; return; }
+        rows.forEach(([name, pts], i) => {
+          const div = document.createElement('div');
+          div.className = 'flex-between';
+          div.style.cssText = 'padding:9px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--line);font-size:0.88rem;';
+          div.innerHTML = `<strong>#${i + 1} ${name}</strong><span class="badge amber">${pts} نقطة</span>`;
+          container.appendChild(div);
+        });
+      }
+
+      /* 13. ONLINE AI STORY GENERATOR (Gemini API) */
+      async function generateCaseWithAi() {
+        const key = $('aiApiKeyInput').value.trim() || state.aiApiKey;
+        const theme = $('aiThemeInput').value.trim();
+        const status = $('aiStatusMsg');
+
+        if (!navigator.onLine) {
+          status.textContent = 'أنت غير متصل بالإنترنت حالياً. يرجى الاتصال بالإنترنت لاستخدام التوليد بالذكاء الاصطناعي.';
+          status.style.color = '#fda4af';
+          return;
+        }
+        if (!key) {
+          status.textContent = 'أدخل مفتاح Gemini API أولاً (مجاني من Google AI Studio).';
+          status.style.color = '#fcd34d';
+          return;
+        }
+
+        state.aiApiKey = key;
+        persist();
+        $('btnRunAiGen').disabled = true;
+        status.style.color = '#7dd3fc';
+        status.textContent = 'جاري تأليف قضية عربية جديدة ومحبوكة...';
+
+        const usedTitles = allCases().map((c) => c.title).join('، ');
+        const prompt = `ألّف قضية تحقيق بوليسية جديدة ومبتكرة باللغة العربية الفصحى السلسة للعبة جماعية باسم "مافيوسو".
+تجنّب تكرار هذه العناوين أو أفكارها: ${usedTitles}.
+${theme ? 'الموضوع المطلوب: ' + theme : ''}
+الشروط الإلزامية:
+1. الضحية طرف خارجي، ويوجد 8 مشتبه فيهم، واحد فقط منهم هو المذنب (isCulprit: true).
+2. كل المشتبه فيهم الثمانية كانوا حاضرين في مكان الجريمة وقت وقوعها، ولكل واحد دافع قوي وشبهة حقيقية (لا تكتب أبداً أن مشتبهاً فيه كان مسافراً أو خارج المكان).
+3. توجد 3 أدلة جنائية (clues) متدرجة؛ فقط المذنب الحقيقي يطابق الأدلة الثلاثة معاً، بينما الأبرياء يطابق بعضهم دليلاً أو دليلين للتشويق.
+4. حقل qrInfo لكل مشتبه فيه يذكر فقط موقعه وقت الجريمة وما كان يفعله أو يحمله دون كشف براءته أو إدانته.
+أعد JSON صالح فقط بهذا الهيكل الدقيق بدون أي نص خارجه:
+{"title":"","category":"","location":"","victim":{"name":"","desc":""},"story":"","clues":[{"title":"","text":""},{"title":"","text":""},{"title":"","text":""}],"clueLinks":["","",""],"suspects":[{"role":"","relation":"","motive":"","statement":"","qrInfo":"","isCulprit":true}]}`;
+
+        try {
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key);
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.9 }
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const parsed = JSON.parse(rawText);
+          if (!parsed.title || !Array.isArray(parsed.suspects) || parsed.suspects.length < 3 || !Array.isArray(parsed.clues) || parsed.clues.length < 3) {
+            throw new Error('صيغة غير مكتملة');
+          }
+          parsed.id = 'AI-' + Date.now();
+          parsed.isAi = true;
+          state.aiCases.unshift(parsed);
+          persist();
+          $('modalAi').classList.remove('open');
+          status.textContent = '';
+          showToast('تم توليد قضية جديدة بالذكاء الاصطناعي!');
+          startSession(parsed);
+        } catch (err) {
+          status.style.color = '#fda4af';
+          status.textContent = 'تعذّر الاتصال بخدمة الذكاء الاصطناعي. تأكد من الإنترنت وصحة المفتاح.';
+        } finally {
+          $('btnRunAiGen').disabled = false;
+        }
+      }
+
+      /* 14. EVENT LISTENERS */
+      $('btnBrand').addEventListener('click', () => { SoundFX.click(); stopTimer(); renderHome(); showScreen('screenHome'); });
+      $('modePassBtn').addEventListener('click', () => { SoundFX.click(); state.mode = 'pass'; persist(); renderHome(); });
+      $('modeQrBtn').addEventListener('click', () => { SoundFX.click(); state.mode = 'qr'; persist(); renderHome(); });
+
+      function pickUnplayed() {
+        const list = allCases();
+        const fresh = list.filter((c) => !state.playedIds.includes(c.id));
+        const pool = fresh.length ? fresh : list;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      $('btnStartRandom').addEventListener('click', () => { SoundFX.click(); startSession(pickUnplayed()); });
+      $('btnOpenLibrary').addEventListener('click', () => { SoundFX.click(); renderLibrary(); showScreen('screenLibrary'); });
+      $('btnLibBack').addEventListener('click', () => { SoundFX.click(); showScreen('screenHome'); });
+      $('btnResetHistory').addEventListener('click', () => { SoundFX.click(); state.playedIds = []; persist(); renderHome(); renderLibrary(); showToast('تم تصفير سجل القضايا.'); });
+      $('btnCancelGame').addEventListener('click', () => { SoundFX.click(); stopTimer(); showScreen('screenHome'); });
+
+      const hb = $('holdBtn');
+      hb.addEventListener('pointerdown', startHold);
+      hb.addEventListener('pointerup', cancelHold);
+      hb.addEventListener('pointerleave', cancelHold);
+      hb.addEventListener('pointercancel', cancelHold);
+      hb.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      $('btnNextPass').addEventListener('click', () => {
+        SoundFX.click();
+        if (state.passIdx < state.players.length - 1) { state.passIdx++; renderPassStep(); }
+        else enterRound();
+      });
+      $('btnStartInvestigation').addEventListener('click', () => { SoundFX.click(); enterRound(); });
+      $('btnCloseQr').addEventListener('click', () => $('modalQr').classList.remove('open'));
+      $('btnMarkQr').addEventListener('click', () => {
+        SoundFX.lock();
+        if (state.activeQrIdx !== null && state.players[state.activeQrIdx]) state.players[state.activeQrIdx].scanned = true;
+        $('modalQr').classList.remove('open');
+        renderQrGrid();
+      });
+
+      $('btnTimeMinus').addEventListener('click', () => { SoundFX.click(); if (state.timerMins > 1) { state.timerMins--; if (!state.timerRunning) state.timerLeft = state.timerMins * 60; updateTimerUI(); } });
+      $('btnTimePlus').addEventListener('click', () => { SoundFX.click(); if (state.timerMins < 10) { state.timerMins++; if (!state.timerRunning) state.timerLeft = state.timerMins * 60; updateTimerUI(); } });
+      $('btnTimerReset').addEventListener('click', () => { SoundFX.click(); stopTimer(); state.timerLeft = state.timerMins * 60; updateTimerUI(); });
+      $('btnTimerToggle').addEventListener('click', () => {
+        SoundFX.click();
+        if (state.timerRunning) { stopTimer(); return; }
+        if (state.timerLeft <= 0) state.timerLeft = state.timerMins * 60;
+        state.timerRunning = true; updateTimerUI();
+        state.timerId = setInterval(() => {
+          state.timerLeft--;
+          if (state.timerLeft <= 0) { state.timerLeft = 0; stopTimer(); SoundFX.verdict(); showToast('انتهى وقت الاستجواب!'); }
+          updateTimerUI();
+        }, 1000);
+      });
+
+      $('btnCloseSus').addEventListener('click', () => $('modalSuspect').classList.remove('open'));
+      $('btnMarkSus').addEventListener('click', () => {
+        SoundFX.click(); const p = state.players[state.activeSusIdx];
+        if (p) p.mark = p.mark === 'sus' ? null : 'sus';
+        $('modalSuspect').classList.remove('open'); renderInvestigation();
+      });
+      $('btnMarkClr').addEventListener('click', () => {
+        SoundFX.click(); const p = state.players[state.activeSusIdx];
+        if (p) p.mark = p.mark === 'clr' ? null : 'clr';
+        $('modalSuspect').classList.remove('open'); renderInvestigation();
+      });
+
+      $('btnGoVote').addEventListener('click', () => { SoundFX.click(); enterVoting(); });
+      $('btnBackInv').addEventListener('click', () => { SoundFX.click(); showScreen('screenInvestigation'); });
+
+      $('btnConfirmVote').addEventListener('click', () => {
+        if (state.pendingChoice === null) return;
+        SoundFX.lock();
+        const voter = state.players[state.activeVoterIdx];
+        state.votes[voter.idx] = state.pendingChoice;
+        state.pendingChoice = null;
+        showToast(`تم قفل صوت ${voter.name} 🔒`);
+        const nextVoter = activePlayers().find((p) => state.votes[p.idx] === undefined);
+        if (nextVoter) state.activeVoterIdx = nextVoter.idx;
+        renderVoting();
+      });
+
+      $('btnResolveRound').addEventListener('click', startCountdownAndResolve);
+
+      $('btnTruthNext').addEventListener('click', () => {
+        SoundFX.click();
+        if (state.gameOutcome) { showFinalReport(); return; }
+        state.round++;
+        enterRound();
+      });
+
+      $('btnPlayAgain').addEventListener('click', () => { SoundFX.click(); startSession(pickUnplayed()); });
+      $('btnGoHome').addEventListener('click', () => { SoundFX.click(); renderHome(); showScreen('screenHome'); });
+
+      // AI Modal
+      const openAiModal = () => {
+        SoundFX.click();
+        $('aiApiKeyInput').value = state.aiApiKey;
+        $('aiStatusMsg').textContent = '';
+        $('modalAi').classList.add('open');
+      };
+      $('btnAiCase').addEventListener('click', openAiModal);
+      $('btnAiSettings').addEventListener('click', openAiModal);
+      $('btnCloseAi').addEventListener('click', () => $('modalAi').classList.remove('open'));
+      $('btnSaveAiKey').addEventListener('click', () => {
+        state.aiApiKey = $('aiApiKeyInput').value.trim();
+        persist();
+        showToast('تم حفظ مفتاح Gemini API على جهازك.');
+      });
+      $('btnRunAiGen').addEventListener('click', generateCaseWithAi);
+
+      // Leaderboard, Help, Sound
+      $('btnLeaderboard').addEventListener('click', () => { SoundFX.click(); renderScoresInto($('boardBody')); $('modalBoard').classList.add('open'); });
+      $('btnCloseBoard').addEventListener('click', () => $('modalBoard').classList.remove('open'));
+      $('btnResetScores').addEventListener('click', () => { SoundFX.click(); state.scores = {}; persist(); renderScoresInto($('boardBody')); showToast('تم تصفير النقاط.'); });
+      $('btnHelp').addEventListener('click', () => { SoundFX.click(); $('modalHelp').classList.add('open'); });
+      $('btnCloseHelp').addEventListener('click', () => $('modalHelp').classList.remove('open'));
+      $('btnSound').addEventListener('click', () => {
+        const next = !SoundFX.isEnabled(); SoundFX.setEnabled(next);
+        $('btnSound').classList.toggle('off', !next);
+        if (next) SoundFX.click();
+        showToast(next ? 'الصوت مفتوح' : 'الصوت مكتوم');
+      });
+
+      ['modalQr', 'modalSuspect', 'modalAi', 'modalBoard', 'modalHelp'].forEach((id) => {
+        $(id).addEventListener('click', (e) => { if (e.target.id === id) $(id).classList.remove('open'); });
+      });
+
+      renderHome();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
