@@ -1,12 +1,10 @@
 {
-  "name": "مافيوسو | Mafioso",
+  "name": "مافيوسو — لعبة التحقيق الجماعي",
   "short_name": "مافيوسو",
-  "description": "لعبة التحقيق والاستنتاج الجماعي أوفلاين بالكامل",
   "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#07080c",
-  "theme_color": "#07080c",
-  "dir": "rtl",
-  "lang": "ar"
+  "background_color": "#12100E",
+  "theme_color": "#12100E",
+  "lang": "ar",
+  "dir": "rtl"
 }
