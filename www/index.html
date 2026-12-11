@@ -1185,7 +1185,7 @@
       </div>
       <p class="muted">بتشتغل أونلاين بـ Gemini عشان تولدلك قضية مصرية جديدة بأدلة متداخلة ومش مكررة، وبتتحفظ في مكتبتك وتلعبها أوفلاين بعدها.</p>
       <label class="kicker" for="aiApiKey">مفتاح Gemini API (بيتحفظ على موبايلك بس)</label>
-      <input id="aiApiKey" class="field" type="password" placeholder="AIza..." autocomplete="off" />
+      <input id="aiApiKey" class="field" type="password" placeholder="AQ.... أو AIza..." autocomplete="off" />
       <label class="kicker" for="aiTheme">فكرة أو مكان القضية (اختياري)</label>
       <input id="aiTheme" class="field" type="text" placeholder="مثلاً: جريمة في مركب نيلى، أو سرقة في فرح، أو معسكر شباب" />
       <button id="btnRunAi" class="btn btn-brass" type="button">ولّد قضية جديدة دلوقتي</button>
@@ -2148,11 +2148,10 @@
       }
 
       async function generateCaseWithAi() {
-        const key = ($('aiApiKey').value || '').replace(/\s+/g, '');
+        const key = ($('aiApiKey').value || '').replace(/[\s'"]+/g, '');
         const theme = ($('aiTheme').value || '').trim();
         const status = $('aiStatus');
         if (!key) { status.textContent = 'اكتب مفتاح Gemini API الأول.'; return; }
-        if (!key.startsWith('AIza')) { status.textContent = 'المفتاح شكله مش مفتاح Gemini API (المفروض يبدأ بـ AIza).'; return; }
         if (!navigator.onLine) { status.textContent = 'الميزة دي محتاجة إنترنت عشان تولد قضية جديدة.'; return; }
 
         state.apiKey = key;
@@ -2181,10 +2180,13 @@ ${theme ? `الفكرة المطلوبة: ${theme}.` : ''}
           let finalCase = null;
           for (const model of models) {
             try {
-              const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+              const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
               const res = await fetch(url, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                  'Content-Type': 'application/json',
+                  'x-goog-api-key': key
+                },
                 body: JSON.stringify({
                   contents: [{ parts: [{ text: prompt }] }],
                   generationConfig: { responseMimeType: 'application/json', temperature: 0.85 }
@@ -2196,7 +2198,7 @@ ${theme ? `الفكرة المطلوبة: ${theme}.` : ''}
                   const ej = await res.json();
                   errDetail = ej?.error?.message || '';
                 } catch (_) {}
-                if (res.status === 400 || res.status === 403) {
+                if (res.status === 400 || res.status === 401 || res.status === 403) {
                   throw new Error(`المفتاح غير مقبول أو غير مفعّل (${res.status})${errDetail ? ': ' + errDetail.slice(0, 80) : ''}`);
                 }
                 if (res.status === 429) {
@@ -2213,7 +2215,7 @@ ${theme ? `الفكرة المطلوبة: ${theme}.` : ''}
               break;
             } catch (innerErr) {
               lastErr = innerErr.message || String(innerErr);
-              if (lastErr.includes('(400)') || lastErr.includes('(403)')) break;
+              if (lastErr.includes('(400)') || lastErr.includes('(401)') || lastErr.includes('(403)')) break;
             }
           }
 
