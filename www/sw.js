@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mafioso-offline-v5';
+const CACHE_NAME = 'mafioso-offline-v6';
 const ASSETS = ['./', './index.html', './next.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
