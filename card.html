@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0D0F14" />
+  <title>مافيوسو — الملف السري</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0D0F14;
+      --surface: #151922;
+      --surface-2: #1C212D;
+      --border: #252B3B;
+      --crimson: #C81E3A;
+      --crimson-dark: #9F162D;
+      --blue: #2563EB;
+      --blue-tonal: #16243D;
+      --blue-light: #60A5FA;
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --dim: #6B7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 400px;
+      margin: auto 0;
+      padding: 20px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Native App Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 2px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 17px;
+      line-height: 1.15;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .eye-btn {
+      background: var(--blue-tonal);
+      color: var(--blue-light);
+      border: none;
+      border-radius: 12px;
+      height: 36px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+
+    .eye-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Physical Dossier Folder Card */
+    .dossier-wrapper {
+      position: relative;
+      padding-top: 12px;
+    }
+
+    .folder-tab {
+      position: absolute;
+      top: 0;
+      right: 20px;
+      height: 22px;
+      padding: 0 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--blue-light);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .dossier-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .stamp-classified {
+      display: inline-block;
+      padding: 2px 10px;
+      border: 1.5px solid var(--crimson);
+      color: var(--crimson);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 900;
+      transform: rotate(-3deg);
+      letter-spacing: 0.2px;
+    }
+
+    .player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .player-chip svg {
+      color: var(--blue-light);
+    }
+
+    .identity-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .avatar-circle {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--blue-light);
+    }
+
+    .role-name {
+      font-size: 22px;
+      font-weight: 900;
+      margin: 0 0 4px;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .case-title {
+      font-size: 12.5px;
+      color: var(--blue-light);
+      font-weight: 700;
+      margin: 0;
+    }
+
+    /* Solid Stamped Role Banner (Zero cheap transparent boxes) */
+    .secret-slot {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .role-banner {
+      position: relative;
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 14px;
+      text-align: center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .role-banner.is-mafioso {
+      background: var(--crimson);
+      color: #FFFFFF;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14), 0 10px 24px rgba(200, 30, 58, 0.32);
+      transform: rotate(-1deg);
+    }
+
+    .role-banner.is-innocent {
+      background: var(--emerald);
+      color: #FFFFFF;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14), 0 10px 24px rgba(5, 150, 105, 0.28);
+    }
+
+    .role-banner.masked {
+      opacity: 0;
+      transform: scale(0.96);
+      pointer-events: none;
+    }
+
+    .role-banner-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+
+    .role-banner-title {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .role-banner-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0.92;
+      margin: 6px 0 0;
+    }
+
+    .partner-pill {
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.24);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      display: inline-block;
+    }
+
+    .sealed-cover {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .sealed-cover.hidden {
+      opacity: 0;
+      transform: scale(0.98);
+      pointer-events: none;
+    }
+
+    .sealed-cover-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sealed-cover-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Case Stance Section */
+    .stance-box {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .stance-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--blue-light);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .stance-text {
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* Native-feel Tactile Hold-to-Reveal Button */
+    .hold-btn {
+      position: relative;
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: 14px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, background 0.2s ease;
+      touch-action: none;
+    }
+
+    .hold-btn.revealed-state {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .hold-btn.pressing {
+      transform: scale(0.97);
+    }
+
+    .hold-progress {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.24);
+      pointer-events: none;
+    }
+
+    .hold-label {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .warning-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--dim);
+      margin: 0;
+    }
+
+    .dev-footer {
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .dev-footer a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      direction: ltr;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+
+    .dev-footer a svg {
+      color: var(--blue-light);
+      flex-shrink: 0;
+    }
+
+    .dev-footer a:active {
+      transform: scale(0.97);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M4 13h16l-2-6a2 2 0 0 0-1.9-1.4H7.9A2 2 0 0 0 6 7l-2 6Z" fill="#3B82F6"/>
+            <rect x="2" y="12.5" width="20" height="2.4" rx="1.2" fill="#C81E3A"/>
+            <path d="M7.5 18.5c1.3 1 2.9 1.5 4.5 1.5s3.2-.5 4.5-1.5" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">مافيوسو</div>
+          <div class="brand-sub">ملفك السري في القضية</div>
+        </div>
+      </div>
+
+      <button id="toggleEyeBtn" class="eye-btn" type="button" style="display:none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span id="eyeText">إخفاء الدور</span>
+      </button>
+    </header>
+
+    <div class="dossier-wrapper">
+      <div class="folder-tab">ملف مشتبه به</div>
+
+      <section class="dossier-card">
+        <div class="card-meta-row">
+          <span class="stamp-classified">سري للغاية</span>
+          <span class="player-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
+            </svg>
+            <span id="playerName">عمر</span>
+          </span>
+        </div>
+
+        <div class="identity-header">
+          <div class="avatar-circle" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a5 5 0 0 0-5 5v1a5 5 0 0 0 10 0V7a5 5 0 0 0-5-5Z"/>
+              <path d="M4 21v-1a7 7 0 0 1 14 0v1"/>
+              <path d="M18 11h3M19.5 9.5v3"/>
+            </svg>
+          </div>
+          <h1 id="roleTitle" class="role-name">الأسطى محمود — نجار</h1>
+          <p id="caseTitle" class="case-title">قضية: سرقة فيلا الزمالك</p>
+        </div>
+
+        <div class="secret-slot">
+          <div id="roleBanner" class="role-banner is-mafioso masked">
+            <div class="role-banner-kicker">الدور السري</div>
+            <div id="secretBadge" class="role-banner-title">مافيوسو</div>
+            <p id="secretHint" class="role-banner-sub">ارتجل سيناريو مقنع ولبّس التهمة في غيرك</p>
+            <div id="partnerBox" class="partner-pill" style="display:none;"></div>
+          </div>
+
+          <div id="sealedCover" class="sealed-cover">
+            <div class="sealed-cover-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="11" width="16" height="10" rx="2"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+              </svg>
+              <span>الدور السري مخفي</span>
+            </div>
+            <span class="sealed-cover-sub">اضغط مطولاً بالأسفل لكشف هويتك</span>
+          </div>
+        </div>
+
+        <div class="stance-box">
+          <div class="stance-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+              <path d="M14 2v6h6"/>
+              <path d="M8 13h8M8 17h5"/>
+            </svg>
+            <span>موقفك في القضية</span>
+          </div>
+          <p id="stanceText" class="stance-text">
+            كنت شغال في تصليح دواليب الفيلا الأسبوع اللي فات، وكان بينك وبين صاحب البيت خلاف على باقي الحساب.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <button id="holdBtn" class="hold-btn" type="button">
+      <div id="holdProgress" class="hold-progress"></div>
+      <span id="holdLabel" class="hold-label">اضغط مطولاً لكشف دورك السري</span>
+    </button>
+
+    <p class="warning-note">احفظ دورك كويس ومتوريش الشاشة لحد من صحابك</p>
+
+    <footer class="dev-footer">
+      <a href="https://omartarshan.github.io/Portfolio/links.html" target="_blank" rel="noopener">
+        <span>Developed by Eng/ Omar Tarshan</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17L17 7"/>
+          <path d="M8 7h9v9"/>
+        </svg>
+      </a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      function decodeBase64Utf8(str) {
+        const normalized = str.replace(/-/g, '+').replace(/_/g, '/');
+        const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+        const binary = atob(padded);
+        const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+        return new TextDecoder('utf-8').decode(bytes);
+      }
+
+      // JSON payload in #d=<base64_utf8>:
+      // { n: "اسم اللاعب", r: "الشخصية — الشغلانة", s: "الموقف", c: "اسم القضية", m: true/false, p: "اسم الشريك (اختياري)" }
+      let data = {
+        n: 'عمر',
+        r: 'الأسطى محمود — نجار',
+        s: 'كنت شغال في تصليح دواليب الفيلا الأسبوع اللي فات، وكان بينك وبين صاحب البيت خلاف على باقي الحساب.',
+        c: 'سرقة فيلا الزمالك',
+        m: true,
+        p: ''
+      };
+
+      try {
+        const hash = window.location.hash || '';
+        const match = hash.match(/d=([^&]+)/);
+        if (match && match[1]) {
+          const parsed = JSON.parse(decodeBase64Utf8(decodeURIComponent(match[1])));
+          data = Object.assign(data, parsed);
+        }
+      } catch (e) {
+        console.warn('Invalid card payload, showing preview.');
+      }
+
+      document.getElementById('playerName').textContent = data.n || 'لاعب';
+      document.getElementById('roleTitle').textContent = data.r || 'شخصية غامضة';
+      document.getElementById('caseTitle').textContent = data.c ? ('قضية: ' + data.c) : '';
+      document.getElementById('stanceText').textContent = data.s || '';
+
+      const roleBanner = document.getElementById('roleBanner');
+      const secretBadge = document.getElementById('secretBadge');
+      const secretHint = document.getElementById('secretHint');
+      const partnerBox = document.getElementById('partnerBox');
+
+      if (data.m) {
+        roleBanner.classList.add('is-mafioso');
+        roleBanner.classList.remove('is-innocent');
+        secretBadge.textContent = 'مافيوسو';
+        secretHint.textContent = 'ارتجل سيناريو مقنع، دافع عن نفسك، ولبّسها في غيرك';
+        if (data.p) {
+          partnerBox.style.display = 'inline-block';
+          partnerBox.textContent = 'شريكك في العصابة: ' + data.p;
+        }
+      } else {
+        roleBanner.classList.add('is-innocent');
+        roleBanner.classList.remove('is-mafioso');
+        secretBadge.textContent = 'بريء';
+        secretHint.textContent = 'اربط الأدلة ببعضها واقفش المافيوسو قبل ما يكسب';
+      }
+
+      const holdBtn = document.getElementById('holdBtn');
+      const holdProgress = document.getElementById('holdProgress');
+      const holdLabel = document.getElementById('holdLabel');
+      const sealedCover = document.getElementById('sealedCover');
+      const toggleEyeBtn = document.getElementById('toggleEyeBtn');
+      const eyeText = document.getElementById('eyeText');
+
+      let holdTimer = null;
+      let startTime = 0;
+      let rafId = null;
+      let isRevealed = false;
+      const HOLD_MS = 700;
+
+      function setRevealed(state) {
+        isRevealed = state;
+        roleBanner.classList.toggle('masked', !state);
+        sealedCover.classList.toggle('hidden', state);
+        holdBtn.classList.toggle('revealed-state', state);
+        if (state) {
+          toggleEyeBtn.style.display = 'inline-flex';
+          eyeText.textContent = 'إخفاء الدور';
+          holdLabel.textContent = 'إخفاء الدور السري';
+          if (navigator.vibrate) navigator.vibrate(35);
+        } else {
+          eyeText.textContent = 'إظهار الدور';
+          holdLabel.textContent = 'اضغط مطولاً لكشف دورك السري';
+        }
+      }
+
+      function animateProgress() {
+        const elapsed = Date.now() - startTime;
+        const pct = Math.min(100, (elapsed / HOLD_MS) * 100);
+        holdProgress.style.width = pct + '%';
+        if (pct < 100 && holdTimer) {
+          rafId = requestAnimationFrame(animateProgress);
+        }
+      }
+
+      function startHold(e) {
+        e.preventDefault();
+        if (isRevealed) {
+          setRevealed(false);
+          return;
+        }
+        holdBtn.classList.add('pressing');
+        startTime = Date.now();
+        holdTimer = setTimeout(() => {
+          holdTimer = null;
+          holdBtn.classList.remove('pressing');
+          holdProgress.style.width = '0%';
+          setRevealed(true);
+        }, HOLD_MS);
+        rafId = requestAnimationFrame(animateProgress);
+      }
+
+      function cancelHold() {
+        if (holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        holdBtn.classList.remove('pressing');
+        holdProgress.style.width = '0%';
+      }
+
+      holdBtn.addEventListener('pointerdown', startHold);
+      holdBtn.addEventListener('pointerup', cancelHold);
+      holdBtn.addEventListener('pointerleave', cancelHold);
+      holdBtn.addEventListener('pointercancel', cancelHold);
+
+      toggleEyeBtn.addEventListener('click', () => {
+        setRevealed(!isRevealed);
+      });
+    })();
+  </script>
+</body>
+</html>
