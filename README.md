@@ -2,16 +2,11 @@
 
 # مافيوسو — Mafioso
 
-**لعبة تحقيق وخداع جماعية باللهجة المصرية (4 إلى 8 لاعبين) — مبنية كـ Native Flutter Android App**
+**لعبة تحقيق وخداع جماعية باللهجة المصرية (4 إلى 8 لاعبين) — تطبيق أندرويد أصلي بـ Flutter**
 
 *An Arabic (Egyptian dialect) social deduction & mystery investigation party game for 4–8 players, built natively with Flutter, Supabase, and Gemini AI.*
 
-[[https://img.shields.io/github/v/release/OmarTarshan/Mafioso?style=for-the-badge&color=C81E3A]](https://github.com/OmarTarshan/Mafioso/releases/latest)
-[[https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white]](https://github.com/OmarTarshan/Mafioso/releases/latest)
-[[https://img.shields.io/badge/Flutter-Native-02569B?style=for-the-badge&logo=flutter&logoColor=white]](#tech-stack)
-[[https://img.shields.io/badge/Supabase-Realtime%20%26%20RLS-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white]](#tech-stack)
-
-**[Download Latest Android APK](https://github.com/OmarTarshan/Mafioso/releases/latest)**
+**[تحميل أحدث نسخة للأندرويد — Download Latest APK](https://github.com/OmarTarshan/Mafioso/releases/latest)**
 
 </div>
 
